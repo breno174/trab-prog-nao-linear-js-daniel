@@ -25,6 +25,7 @@ def newton_com_igualdades(
     *,
     alfa: float = 0.1,
     beta: float = 0.7,
+    passo_inicial: float = 1.0,
     tolerancia: float = 1e-14,
     max_iteracoes: int = 100,
     registrar_tentativas: bool = False,
@@ -68,7 +69,7 @@ def newton_com_igualdades(
         calcular_direcao=direcao,
         busca="retrocesso",
         medir_parada_na_direcao=lambda _g, _d: decrementos[-1],
-        alfa=alfa, beta=beta, tolerancia=tolerancia,
+        alfa=alfa, beta=beta, passo_inicial=passo_inicial, tolerancia=tolerancia,
         max_iteracoes=max_iteracoes, registrar_tentativas=registrar_tentativas,
     )
     return ResultadoFactivel(resultado, np.array(multiplicadores), np.array(decrementos))

@@ -41,8 +41,8 @@ def quadratica(gama: float, arquivo: str) -> Experimento:
     )
 
 
-def exponencial(x0: tuple[float, float], arquivo: str) -> Experimento:
-    coeficientes = np.array([[1.0, 3.0], [1.0, -3.0], [-1.0, 0.0]])
+def exponencial(x0: tuple[float, float], arquivo: str, *, escala_x2: float = 3.0) -> Experimento:
+    coeficientes = np.array([[1.0, escala_x2], [1.0, -escala_x2], [-1.0, 0.0]])
 
     def termos(x):
         return np.exp(coeficientes @ x - 0.1)

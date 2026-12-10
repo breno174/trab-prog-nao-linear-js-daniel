@@ -25,6 +25,7 @@ class Resultado:
     convergiu: bool
     tentativas: list[list[Tentativa]] = field(default_factory=list)
     medida_parada: float = float("nan")
+    passos_aceitos: list[float] = field(default_factory=list)
 
     @property
     def iteracoes(self) -> int:
@@ -78,8 +79,10 @@ def _retrocesso(
     alfa: float,
     beta: float,
     tentativas: list[Tentativa] | None = None,
+    *,
+    passo_inicial: float = 1.0,
 ) -> float:
-    passo = 1.0
+    passo = passo_inicial
     for _ in range(100):
         ponto = x + passo * direcao
         candidato = objetivo(ponto)
@@ -102,6 +105,7 @@ def minimizar_por_descida(
     medir_parada_na_direcao: Callable[[Vetor, Vetor], float] | None = None,
     alfa: float = 0.1,
     beta: float = 0.7,
+    passo_inicial: float = 1.0,
     tolerancia: float = 1e-6,
     max_iteracoes: int = 3000,
     registrar_tentativas: bool = False,
@@ -111,11 +115,14 @@ def minimizar_por_descida(
         raise ValueError("A busca deve ser 'exata' ou 'retrocesso'.")
     if busca == "retrocesso" and not (0 < alfa < 0.5 and 0 < beta < 1):
         raise ValueError("O retrocesso exige 0 < alfa < 0,5 e 0 < beta < 1.")
+    if busca == "retrocesso" and (not np.isfinite(passo_inicial) or passo_inicial <= 0):
+        raise ValueError("O passo inicial do retrocesso deve ser positivo e finito.")
     if not np.isfinite(tolerancia) or tolerancia <= 0 or max_iteracoes < 0:
         raise ValueError("Use uma tolerância positiva e um limite não negativo.")
 
     x = np.array(x0, dtype=float, copy=True)
     pontos, valores = [], []
+    passos_aceitos = []
     tentativas_por_iteracao: list[list[Tentativa]] = []
     for k in range(max_iteracoes + 1):
         valor = objetivo(x)
@@ -138,13 +145,17 @@ def minimizar_por_descida(
             return Resultado(
                 np.array(pontos), np.array(valores), norma, medida <= tolerancia,
                 tentativas=tentativas_por_iteracao, medida_parada=medida,
+                passos_aceitos=passos_aceitos,
             )
 
         if direcao is None:
             direcao = calcular_direcao(x, g)
         tentativas = [] if registrar_tentativas else None
         if busca == "retrocesso":
-            passo = _retrocesso(objetivo, x, valor, direcao, g @ direcao, alfa, beta, tentativas)
+            passo = _retrocesso(
+                objetivo, x, valor, direcao, g @ direcao, alfa, beta, tentativas,
+                passo_inicial=passo_inicial,
+            )
         elif passo_exato is not None:
             passo = passo_exato(g, direcao)
         else:
@@ -159,4 +170,5 @@ def minimizar_por_descida(
 
         if not np.isfinite(passo) or passo <= 0:
             raise ValueError("O passo deve ser finito e positivo.")
+        passos_aceitos.append(float(passo))
         x = x + passo * direcao

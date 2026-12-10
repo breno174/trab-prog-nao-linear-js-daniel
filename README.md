@@ -8,6 +8,19 @@ O [registro do experimento](relatorio.md) reúne a formulação, os parâmetros 
 - [metodos/](metodos/) reúne um módulo por algoritmo. Os métodos de descida compartilham as regras de busca em reta.
 - [experimentos/](experimentos/) reúne um script por método, as funções do livro e a geração de figuras.
 - [resultados/](resultados/) reúne as figuras por método.
+- [laboratorio/](laboratorio/) reúne a interface local para testar parâmetros.
+
+## Abrir o laboratório
+
+Com o ambiente virtual e as dependências do trabalho instalados, execute na raiz.
+
+```powershell
+.\.venv\Scripts\python.exe -m laboratorio
+```
+
+Abra [o laboratório no navegador](http://127.0.0.1:8765/) e mantenha o terminal aberto enquanto usa a interface. Use Ctrl+C para encerrar o servidor. A opção `--porta 8766` permite escolher outra porta.
+
+O laboratório abre na instância da Parte 2 e inclui o exemplo didático com $x_1+x_2=1$, a quadrática e a exponencial. É possível ajustar a função, o ponto inicial ou a semente, os parâmetros de busca e parada e os elementos de $P$. O botão **Fixar como referência** permite comparar o resumo com outra execução na mesma aba. Os testes do laboratório são executados em memória.
 
 ## Reproduzir os experimentos
 

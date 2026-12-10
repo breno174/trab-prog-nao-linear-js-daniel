@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Laboratório de otimização</title>
+  <link rel="stylesheet" href="/estilo.css">
+  <script src="/laboratorio.js" defer></script>
+</head>
+<body>
+  <header class="topo">
+    <div class="largura">
+      <p class="curso">Programação Não Linear</p>
+      <h1>Laboratório de otimização</h1>
+      <p>Explore as funções e os métodos do trabalho com seus próprios parâmetros.</p>
+    </div>
+  </header>
+
+  <main class="largura bancada">
+    <aside class="controle">
+      <form id="parametros">
+        <h2>Configuração</h2>
+        <label>Problema
+          <select name="problema" id="problema">
+            <option value="entropia">Parte 2 · Entropia com igualdades</option>
+            <option value="exemplo">Parte 2 · Exemplo de duas variáveis</option>
+            <option value="quadratica">Parte 1 · Quadrática</option>
+            <option value="exponencial">Parte 1 · Exponencial</option>
+          </select>
+        </label>
+        <p class="formula" id="formula"></p>
+
+        <label id="campo-metodo">Método
+          <select name="metodo" id="metodo"></select>
+        </label>
+
+        <fieldset id="campos-entropia">
+          <legend>Instância aleatória</legend>
+          <div class="par">
+            <label>Variáveis n<input name="n" type="number" min="2" max="300" step="1" value="150" required></label>
+            <label>Igualdades p<input name="p" type="number" min="1" max="149" step="1" value="40" required></label>
+          </div>
+          <label>Semente<input name="semente" type="number" min="0" max="4294967295" step="1" value="42" required></label>
+        </fieldset>
+
+        <fieldset id="campos-exemplo" hidden>
+          <legend>Ponto inicial</legend>
+          <label>x₁<input name="x1_exemplo" type="number" step="any" value="0.2" required></label>
+          <p class="auxiliar" id="x2-exemplo">x₂ = 0,8</p>
+        </fieldset>
+
+        <fieldset id="campos-sem-restricoes" hidden>
+          <legend>Função e ponto inicial</legend>
+          <label id="campo-gama">Curvatura γ<input name="gama" type="number" step="any" value="10" required></label>
+          <label id="campo-escala">Coeficiente a de x₂<input name="escala" type="number" step="any" value="3" required></label>
+          <div class="par">
+            <label>x₁ inicial<input name="x1" type="number" step="any" value="10" required></label>
+            <label>x₂ inicial<input name="x2" type="number" step="any" value="1" required></label>
+          </div>
+        </fieldset>
+
+        <fieldset id="campos-p" hidden>
+          <legend>Matriz P</legend>
+          <label>Matriz de referência
+            <select id="matriz-p">
+              <option value="p1">P₁ · diagonal (2, 8)</option>
+              <option value="p2">P₂ · diagonal (8, 2)</option>
+              <option value="p3">P₃ · diagonal 5 e termos cruzados 3</option>
+              <option value="identidade">Identidade</option>
+              <option value="personalizada">Personalizada</option>
+            </select>
+          </label>
+          <div class="trio">
+            <label>P₁₁<input name="p11" type="number" step="any" value="2" required></label>
+            <label>P₁₂ = P₂₁<input name="p12" type="number" step="any" value="0" required></label>
+            <label>P₂₂<input name="p22" type="number" step="any" value="8" required></label>
+          </div>
+        </fieldset>
+
+        <details class="opcoes" open>
+          <summary>Busca e parada</summary>
+          <fieldset id="campos-retrocesso" aria-label="Retrocesso">
+            <div class="par">
+              <label>Armijo α<input name="alfa" type="number" step="any" value="0.1" required></label>
+              <label>Redução β<input name="beta" type="number" step="any" value="0.7" required></label>
+            </div>
+            <label>Passo inicial do retrocesso<input name="passo" type="number" step="any" value="1" required></label>
+          </fieldset>
+          <div class="par">
+            <label>Tolerância<input name="tolerancia" type="number" step="any" value="1e-14" required></label>
+            <label>Limite de iterações<input name="limite" type="number" min="1" max="3000" step="1" value="100" required></label>
+          </div>
+          <p class="auxiliar" id="criterio"></p>
+        </details>
+
+        <label class="selecao"><input name="tentativas" type="checkbox"> Mostrar tentativas nos gráficos</label>
+        <div class="acoes">
+          <button class="primario" id="rodar" type="submit">Executar</button>
+          <button class="secundario" id="restaurar" type="button">Restaurar parâmetros</button>
+        </div>
+      </form>
+    </aside>
+
+    <section class="saida" aria-labelledby="titulo-resultado">
+      <header class="cabecalho-resultado">
+        <div>
+          <h2 id="titulo-resultado">Resultados</h2>
+          <p id="metodo-resultado"></p>
+        </div>
+        <span id="estado-resultado" class="estado" hidden></span>
+      </header>
+      <p id="mensagem" class="mensagem" role="status" aria-live="polite">Preparando o experimento…</p>
+
+      <div id="resultado" hidden>
+        <div class="indicadores" id="indicadores"></div>
+        <div class="graficos" id="graficos"></div>
+
+        <section class="painel comparacao">
+          <div class="linha-titulo">
+            <h3>Comparação</h3>
+            <button type="button" class="secundario" id="fixar">Fixar como referência</button>
+          </div>
+          <div id="comparacao" hidden></div>
+          <p id="ajuda-comparacao" class="auxiliar">Fixe uma execução e mude os parâmetros para comparar com o próximo teste.</p>
+        </section>
+
+        <details class="painel expansivel">
+          <summary>Detalhes numéricos</summary>
+          <dl id="detalhes"></dl>
+        </details>
+        <details class="painel expansivel">
+          <summary>Histórico de iterações</summary>
+          <div class="rolagem">
+            <table>
+              <thead><tr><th scope="col">k</th><th scope="col">Custo</th><th scope="col">Passo aceito</th><th scope="col">Tentativas</th></tr></thead>
+              <tbody id="iterados"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

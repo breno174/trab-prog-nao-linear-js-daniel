@@ -26,10 +26,10 @@ def hessiana(x: Vetor) -> Vetor:
     return np.diag(1 / x)
 
 
-def gerar_instancia() -> tuple[Vetor, Vetor, Vetor]:
-    rng = np.random.default_rng(42)
-    A = rng.standard_normal((40, 150))
-    x0 = 1 - rng.random(150)
+def gerar_instancia(n: int = 150, p: int = 40, semente: int = 42) -> tuple[Vetor, Vetor, Vetor]:
+    rng = np.random.default_rng(semente)
+    A = rng.standard_normal((p, n))
+    x0 = 1 - rng.random(n)
     return A, A @ x0, x0
 
 
