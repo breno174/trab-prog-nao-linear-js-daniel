@@ -6,6 +6,7 @@ from pathlib import Path
 
 import matplotlib
 import numpy as np
+from matplotlib.ticker import LogLocator
 
 from gradiente_descendente import Resultado, Vetor, gradiente_descendente
 
@@ -60,9 +61,7 @@ def exponencial(x0: tuple[float, float], arquivo: str) -> Experimento:
     )
 
 
-def salvar_graficos(
-    experimento: Experimento, resultados: list[tuple[str, Resultado]], destino: Path
-) -> None:
+def _desenhar_contornos(eixo, experimento: Experimento, resultados: list[tuple[str, Resultado]]):
     f_otimo = experimento.objetivo(experimento.otimo)
     pontos = np.vstack([experimento.otimo, *(r.pontos for _, r in resultados)])
     inferior, superior = pontos.min(axis=0), pontos.max(axis=0)
@@ -72,9 +71,16 @@ def salvar_graficos(
     zz = experimento.objetivo(np.array([xx.ravel(), yy.ravel()])).reshape(xx.shape)
     lacuna_inicial = experimento.objetivo(experimento.x0) - f_otimo
     niveis = f_otimo + lacuna_inicial * np.array([0.025, 0.075, 0.2, 0.45, 0.75, 1, 1.5])
+    eixo.contour(xx, yy, zz, levels=niveis, colors="#a0aab6", linewidths=0.9)
+    return eixos
 
+
+def salvar_graficos(
+    experimento: Experimento, resultados: list[tuple[str, Resultado]], destino: Path
+) -> None:
+    f_otimo = experimento.objetivo(experimento.otimo)
     fig, (trajetoria, erros) = plt.subplots(1, 2, figsize=(10, 4.4), layout="constrained")
-    trajetoria.contour(xx, yy, zz, levels=niveis, colors="#a0aab6", linewidths=0.9)
+    _desenhar_contornos(trajetoria, experimento, resultados)
     estilos = [("#0072b2", "o"), ("#b84c00", "s")]
     for (nome, resultado), (cor, marcador) in zip(resultados, estilos):
         trajetoria.plot(
@@ -102,6 +108,80 @@ def salvar_graficos(
     plt.close(fig)
 
 
+def salvar_graficos_com_tentativas(
+    experimento: Experimento, resultados: list[tuple[str, Resultado]], destino: Path
+) -> None:
+    fig, ((percurso, erros), (percurso_zoom, erros_zoom)) = plt.subplots(
+        2, 2, figsize=(12, 8), layout="constrained",
+    )
+    x, y = _desenhar_contornos(percurso_zoom, experimento, resultados)
+    percurso_zoom.set(xlim=(x[0], x[-1]), ylim=(y[0], y[-1]))
+
+    f_otimo = experimento.objetivo(experimento.otimo)
+    estilos = [("#0072b2", "o", "Sondagem da busca exata"), ("#b84c00", "s", "Retrocesso rejeitado")]
+    erro_nao_positivo = False
+    for (nome, resultado), (cor, marcador, legenda_tentativa) in zip(resultados, estilos):
+        indices = np.arange(len(resultado.valores))
+        erros_aceitos = resultado.valores - f_otimo
+        # As frações só posicionam cada tentativa entre dois iterados, na ordem da busca.
+        tentativas = [
+            (k + j / (len(grupo) + 1), tentativa)
+            for k, grupo in enumerate(resultado.tentativas)
+            for j, tentativa in enumerate(grupo, 1)
+        ]
+        indices_tentativas = np.array([indice for indice, _ in tentativas])
+        erros_tentativas = np.array([tentativa.valor - f_otimo for _, tentativa in tentativas])
+
+        for eixo in (percurso, percurso_zoom):
+            if tentativas:
+                pontos = np.array([tentativa.ponto for _, tentativa in tentativas])
+                eixo.scatter(*pontos.T, marker="x", color=cor, s=17, alpha=0.55, label=legenda_tentativa)
+            eixo.plot(*resultado.pontos.T, color=cor, marker=marcador, markersize=3, label=nome)
+
+        indices_completos = np.concatenate((indices, indices_tentativas))
+        erros_completos = np.concatenate((erros_aceitos, erros_tentativas))
+        erro_nao_positivo |= bool(np.any(erros_completos <= 0))
+        ordem = np.argsort(indices_completos)
+        for eixo, fim in ((erros, resultado.iteracoes), (erros_zoom, 3)):
+            trecho = ordem[indices_completos[ordem] <= fim]
+            aceitos = indices <= fim
+            sondados = indices_tentativas <= fim
+            eixo.plot(indices_completos[trecho], erros_completos[trecho], color=cor, alpha=0.35)
+            eixo.plot(
+                indices[aceitos], erros_aceitos[aceitos], color=cor,
+                marker=marcador, markersize=3, linewidth=1.35,
+            )
+            eixo.scatter(
+                indices_tentativas[sondados], erros_tentativas[sondados],
+                marker="x", color=cor, s=17, alpha=0.55,
+            )
+
+    for eixo in (percurso, percurso_zoom):
+        eixo.scatter(*experimento.x0, color="#253243", s=35, zorder=4, label="Início")
+        eixo.scatter(*experimento.otimo, color="#253243", marker="*", s=90, zorder=4, label="Ótimo")
+        eixo.set(xlabel=r"$x_1$", ylabel=r"$x_2$")
+    percurso.set_title("Percurso e tentativas no plano")
+    percurso_zoom.set_title("Ampliação nas curvas de nível")
+
+    for eixo in (erros, erros_zoom):
+        if erro_nao_positivo:
+            eixo.set_yscale("symlog", linthresh=1e-15)
+        else:
+            eixo.set_yscale("log")
+            eixo.yaxis.set_major_locator(LogLocator(numticks=10))
+        eixo.set(xlabel="Iteração (tentativas entre inteiros)", ylabel=r"$f(x) - f(x^\star)$")
+        eixo.grid(True, which="major", alpha=0.25)
+    erros.set_title("Erro em todos os pontos avaliados")
+    erros_zoom.set_title("Ampliação das três primeiras iterações")
+    erros_zoom.set_xticks([0, 1, 2, 3])
+
+    simbolos, legendas = percurso.get_legend_handles_labels()
+    fig.legend(simbolos, legendas, loc="outside lower center", ncols=3, frameon=False)
+    fig.suptitle(f"{experimento.titulo} · com tentativas")
+    fig.savefig(destino / f"{experimento.arquivo}-com-tentativas.png", dpi=170)
+    plt.close(fig)
+
+
 def main() -> None:
     destino = Path(__file__).resolve().parent / "resultados" / "gradiente"
     destino.mkdir(parents=True, exist_ok=True)
@@ -118,6 +198,7 @@ def main() -> None:
             resultado = gradiente_descendente(
                 experimento.objetivo, experimento.gradiente, experimento.x0,
                 busca=busca, passo_exato=experimento.passo_exato,
+                registrar_tentativas=True,
             )
             if not resultado.convergiu:
                 raise RuntimeError(f"{experimento.titulo}: {nome} atingiu o limite de iterações.")
@@ -126,8 +207,10 @@ def main() -> None:
             print(
                 f"  {nome:<12} {resultado.iteracoes:3d} iterações"
                 f" | erro {erro:.3e} | norma do gradiente {resultado.norma_gradiente:.3e}"
+                f" | {sum(map(len, resultado.tentativas))} tentativas intermediárias"
             )
         salvar_graficos(experimento, resultados, destino)
+        salvar_graficos_com_tentativas(experimento, resultados, destino)
 
 
 if __name__ == "__main__":

@@ -13,4 +13,4 @@ python -m venv .venv
 .\.venv\Scripts\python.exe experimentos_gradiente.py
 ```
 
-O script imprime os resultados numéricos e grava as figuras em `resultados/gradiente/`.
+O script imprime os resultados numéricos e gera duas versões de cada figura em `resultados/gradiente/`. Os arquivos com sufixo `-com-tentativas` incluem os passos intermediários da busca em reta.

@@ -1,7 +1,7 @@
 """Gradiente descendente para objetivos diferenciáveis sem restrições."""
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal
 
 import numpy as np
@@ -12,11 +12,18 @@ Vetor = NDArray[np.float64]
 
 
 @dataclass
+class Tentativa:
+    ponto: Vetor
+    valor: float
+
+
+@dataclass
 class Resultado:
     pontos: Vetor
     valores: Vetor
     norma_gradiente: float
     convergiu: bool
+    tentativas: list[list[Tentativa]] = field(default_factory=list)
 
     @property
     def iteracoes(self) -> int:
@@ -24,12 +31,21 @@ class Resultado:
 
 
 def _busca_exata(
-    gradiente: Callable[[Vetor], Vetor], x: Vetor, direcao: Vetor
+    gradiente: Callable[[Vetor], Vetor],
+    x: Vetor,
+    direcao: Vetor,
+    sondagens: list[Vetor] | None = None,
 ) -> float:
     """Minimiza f(x + t*d) encontrando a raiz da derivada em t."""
+    def derivada_em(passo: float) -> float:
+        ponto = x + passo * direcao
+        if sondagens is not None:
+            sondagens.append(ponto)
+        return gradiente(ponto) @ direcao
+
     inferior, superior = 0.0, 1.0
     for _ in range(100):
-        derivada = gradiente(x + superior * direcao) @ direcao
+        derivada = derivada_em(superior)
         if derivada >= 0:
             break
         if np.isnan(derivada):
@@ -40,7 +56,7 @@ def _busca_exata(
 
     for _ in range(100):
         passo = (inferior + superior) / 2
-        derivada = gradiente(x + passo * direcao) @ direcao
+        derivada = derivada_em(passo)
         if np.isnan(derivada):
             raise ValueError("Derivada indefinida durante a busca em reta.")
         if derivada == 0 or superior - inferior <= 1e-12 * max(1.0, passo):
@@ -60,12 +76,16 @@ def _retrocesso(
     derivada: float,
     alfa: float,
     beta: float,
+    tentativas: list[Tentativa] | None = None,
 ) -> float:
     passo = 1.0
     for _ in range(100):
-        candidato = objetivo(x + passo * direcao)
+        ponto = x + passo * direcao
+        candidato = objetivo(ponto)
         if np.isfinite(candidato) and candidato <= valor + alfa * passo * derivada:
             return passo
+        if tentativas is not None:
+            tentativas.append(Tentativa(ponto, candidato))
         passo *= beta
     raise RuntimeError("O retrocesso atingiu o limite de reduções do passo.")
 
@@ -81,8 +101,9 @@ def gradiente_descendente(
     beta: float = 0.7,
     tolerancia: float = 1e-6,
     max_iteracoes: int = 3000,
+    registrar_tentativas: bool = False,
 ) -> Resultado:
-    """Registra o ponto inicial e cada atualização até a parada."""
+    """Registra as atualizações e, opcionalmente, as tentativas entre elas."""
     if busca not in ("exata", "retrocesso"):
         raise ValueError("A busca deve ser 'exata' ou 'retrocesso'.")
     if busca == "retrocesso" and not (0 < alfa < 0.5 and 0 < beta < 1):
@@ -92,6 +113,7 @@ def gradiente_descendente(
 
     x = np.array(x0, dtype=float, copy=True)
     pontos, valores = [], []
+    tentativas_por_iteracao: list[list[Tentativa]] = []
     for k in range(max_iteracoes + 1):
         valor = objetivo(x)
         g = gradiente(x)
@@ -102,15 +124,26 @@ def gradiente_descendente(
         pontos.append(x)
         valores.append(valor)
         if norma <= tolerancia or k == max_iteracoes:
-            return Resultado(np.array(pontos), np.array(valores), norma, norma <= tolerancia)
+            return Resultado(
+                np.array(pontos), np.array(valores), norma, norma <= tolerancia,
+                tentativas_por_iteracao,
+            )
 
         direcao = -g
+        tentativas = [] if registrar_tentativas else None
         if busca == "retrocesso":
-            passo = _retrocesso(objetivo, x, valor, direcao, g @ direcao, alfa, beta)
+            passo = _retrocesso(objetivo, x, valor, direcao, g @ direcao, alfa, beta, tentativas)
         elif passo_exato is not None:
             passo = passo_exato(g, direcao)
         else:
-            passo = _busca_exata(gradiente, x, direcao)
+            sondagens = [] if registrar_tentativas else None
+            passo = _busca_exata(gradiente, x, direcao, sondagens)
+            if tentativas is not None and sondagens is not None:
+                # A última sondagem fornece o iterado aceito, registrado no laço externo.
+                tentativas.extend(Tentativa(ponto, objetivo(ponto)) for ponto in sondagens[:-1])
+
+        if tentativas is not None:
+            tentativas_por_iteracao.append(tentativas)
 
         if not np.isfinite(passo) or passo <= 0:
             raise ValueError("O passo deve ser finito e positivo.")

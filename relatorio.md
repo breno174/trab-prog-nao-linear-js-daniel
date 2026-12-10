@@ -70,6 +70,17 @@ Executado com Python 3.11.6, NumPy 2.4.6 e Matplotlib 3.11.2. As oito execuçõe
 
 ![Curvas de nível, trajetórias e erro da exponencial com o início alternativo](resultados/gradiente/exponencial-inicio-alternativo.png)
 
+#### Figuras com tentativas da busca em reta
+
+As figuras acima mostram os iterados aceitos. Nas versões abaixo, as cruzes laranja marcam os passos rejeitados pelo retrocesso e as cruzes azuis marcam as sondagens da busca exata por bisseção. Na quadrática, a busca exata determina o passo pela fórmula analítica. Na exponencial, o custo das sondagens é calculado para a figura. A busca usa o gradiente nesses pontos para localizar o passo.
+
+Na coluna esquerda, os pontos aparecem pelas suas coordenadas, com uma ampliação na região das trajetórias aceitas. Na direita, cada ponto mostra $f(x)-f^\star$. Os inteiros no eixo horizontal marcam os iterados aceitos e as posições entre eles representam a ordem das tentativas da busca em reta.
+
+- [Quadrática com $\gamma=10$ — com tentativas](resultados/gradiente/quadratica-gama10-com-tentativas.png)
+- [Quadrática com $\gamma=50$ — com tentativas](resultados/gradiente/quadratica-gama50-com-tentativas.png)
+- [Exponencial com o ponto inicial do livro — com tentativas](resultados/gradiente/exponencial-livro-com-tentativas.png)
+- [Exponencial com ponto inicial alternativo — com tentativas](resultados/gradiente/exponencial-inicio-alternativo-com-tentativas.png)
+
 ### Discussão desta etapa
 
 Na quadrática com $\gamma=10$, os dois métodos precisaram de praticamente o mesmo número de iterações. Com a busca exata, os iterados e os valores de $f$ coincidiram com as expressões analíticas da página 469, dentro de uma tolerância relativa de $10^{-12}$.
