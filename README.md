@@ -3,14 +3,21 @@
 Trabalho computacional de Programação Não Linear do PPGCC/IFCE.
 O [registro do experimento](relatorio.md) reúne a formulação, os parâmetros e os resultados para o relatório.
 
-## Reproduzir o experimento de gradiente descendente
+## Estrutura
+
+- [metodos/](metodos/) reúne um módulo por algoritmo. Os métodos de descida compartilham as regras de busca em reta.
+- [experimentos/](experimentos/) reúne um script por método, as funções do livro e a geração de figuras.
+- [resultados/](resultados/) reúne as figuras por método.
+
+## Reproduzir os experimentos
 
 Com Python 3.10 ou superior, execute na raiz do repositório.
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe experimentos_gradiente.py
+.\.venv\Scripts\python.exe -m experimentos.gradiente_descendente
+.\.venv\Scripts\python.exe -m experimentos.descida_mais_ingreme
 ```
 
-O script imprime os resultados numéricos e gera duas versões de cada figura em `resultados/gradiente/`. Os arquivos com sufixo `-com-tentativas` incluem os passos intermediários da busca em reta.
+Cada comando imprime os resultados numéricos e gera duas versões das figuras na pasta do método, em `resultados/`. Os arquivos com sufixo `-com-tentativas` incluem os passos intermediários da busca em reta.

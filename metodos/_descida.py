@@ -1,4 +1,4 @@
-"""Gradiente descendente para objetivos diferenciáveis sem restrições."""
+"""Iterações e buscas em reta compartilhadas pelos métodos de descida."""
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -90,11 +90,12 @@ def _retrocesso(
     raise RuntimeError("O retrocesso atingiu o limite de reduções do passo.")
 
 
-def gradiente_descendente(
+def minimizar_por_descida(
     objetivo: Callable[[Vetor], float],
     gradiente: Callable[[Vetor], Vetor],
     x0: Vetor,
     *,
+    calcular_direcao: Callable[[Vetor, Vetor], Vetor],
     busca: Literal["exata", "retrocesso"],
     passo_exato: Callable[[Vetor, Vetor], float] | None = None,
     alfa: float = 0.1,
@@ -129,7 +130,7 @@ def gradiente_descendente(
                 tentativas_por_iteracao,
             )
 
-        direcao = -g
+        direcao = calcular_direcao(x, g)
         tentativas = [] if registrar_tentativas else None
         if busca == "retrocesso":
             passo = _retrocesso(objetivo, x, valor, direcao, g @ direcao, alfa, beta, tentativas)

@@ -91,10 +91,59 @@ Na exponencial, a busca exata exigiu menos iterações nos dois pontos iniciais.
 
 ### Código
 
-- [Implementação do gradiente descendente](gradiente_descendente.py)
-- [Experimentos e geração das figuras](experimentos_gradiente.py)
+- [Implementação do gradiente descendente](metodos/gradiente_descendente.py)
+- [Execução dos experimentos](experimentos/gradiente_descendente.py)
 
-### Referências
+## Parte 1 — Descida mais íngreme com norma quadrática
 
-- BOYD, S.; VANDENBERGHE, L. *Convex Optimization*. Cambridge University Press, 2004. Seções 9.2 e 9.3. [Livro](https://web.stanford.edu/~boyd/cvxbook/)
-- [Código original das figuras 9.3 a 9.5](https://web.stanford.edu/~boyd/cvxbook/cvxbook_examples/chap9/figure_9_3.m)
+### Direção e busca em reta
+
+A norma $\|d\|_P=\sqrt{d^\top P d}$ usa uma matriz $P$ simétrica e definida positiva. Para encontrar a direção unitária de maior redução linear do custo, minimiza-se $g^\top d$ sob $\|d\|_P\le 1$, com $g=\nabla f(x)$. Na variável $u=P^{1/2}d$, a restrição é $\|u\|_2\le 1$ e o custo linear é $(P^{-1/2}g)^\top u$. Pela desigualdade de Cauchy–Schwarz, o mínimo ocorre na direção oposta a $P^{-1/2}g$. Voltando a $d$, a direção unitária é $-P^{-1}g/\sqrt{g^\top P^{-1}g}$.
+
+O algoritmo usa a direção sem normalização do livro, obtida pelo sistema $Pd=-g$. Para $g\ne0$, vale $g^\top d=-g^\top P^{-1}g<0$. A busca começa em $t=1$ e testa o retrocesso com $\alpha=0{,}1$ e $\beta=0{,}7$, como no exemplo da página 481. Para comparar com as execuções anteriores, mantivemos a tolerância $\|\nabla f(x)\|_2\le10^{-6}$ e o limite de 3000 iterações.
+
+### Matrizes e condicionamento
+
+Na quadrática, usamos a matriz identidade $P=I$ como referência, a Hessiana $P=H=\operatorname{diag}(1,\gamma)$ para ajustar a escala à curvatura e $P=\operatorname{diag}(4,1)$, com peso 4 em $x_1$ e 1 em $x_2$, para acentuar a diferença de curvatura entre os eixos. Na exponencial, começamos com $P_1=\operatorname{diag}(2,8)$ e $P_2=\operatorname{diag}(8,2)$, da página 481. Também usamos $P=H(x^\star)$ como referência experimental, já que o ponto ótimo desta função é conhecido analiticamente.
+
+A mudança de coordenadas $\bar x=P^{1/2}x$ produz a Hessiana transformada $\bar H=P^{-1/2}HP^{-1/2}$. A tabela mostra $\kappa_2(\bar H)$ no ponto inicial e no ótimo. A Hessiana original tem número de condição 10 ou 50 nas quadráticas. Na exponencial, ele vale 29,655 em $(-1,1)$, 668,755 em $(1,1)$ e 4,5 no ótimo.
+
+| Caso | $P$ | $\kappa_2(P)$ | $\kappa_2(\bar H)$ início / ótimo | Iterações | Erro final |
+|---|---|---:|---:|---:|---:|
+| Quadrática, $\gamma=10$ | $I$ | 1 | 10 / 10 | 82 | $1{,}169\times10^{-13}$ |
+| Quadrática, $\gamma=10$ | $H$ | 10 | 1 / 1 | 1 | 0 |
+| Quadrática, $\gamma=10$ | $\operatorname{diag}(4,1)$ | 4 | 40 / 40 | 319 | $2{,}605\times10^{-13}$ |
+| Quadrática, $\gamma=50$ | $I$ | 1 | 50 / 50 | 404 | $1{,}390\times10^{-13}$ |
+| Quadrática, $\gamma=50$ | $H$ | 50 | 1 / 1 | 1 | 0 |
+| Quadrática, $\gamma=50$ | $\operatorname{diag}(4,1)$ | 4 | 200 / 200 | 1588 | $3{,}552\times10^{-13}$ |
+| Exponencial, $x^{(0)}=(-1,1)$ | $P_1$ | 4 | 13,355 / 1,125 | 20 | $1{,}554\times10^{-14}$ |
+| Exponencial, $x^{(0)}=(-1,1)$ | $P_2$ | 4 | 100,915 / 18 | 131 | $8{,}660\times10^{-14}$ |
+| Exponencial, $x^{(0)}=(-1,1)$ | $H(x^\star)$ | 4,5 | 12,965 / 1 | 6 | $8{,}882\times10^{-16}$ |
+| Exponencial, $x^{(0)}=(1,1)$ | $P_1$ | 4 | 282,182 / 1,125 | 17 | $2{,}132\times10^{-14}$ |
+| Exponencial, $x^{(0)}=(1,1)$ | $P_2$ | 4 | 2291,413 / 18 | 147 | $1{,}474\times10^{-13}$ |
+| Exponencial, $x^{(0)}=(1,1)$ | $H(x^\star)$ | 4,5 | 270,505 / 1 | 6 | 0 |
+
+### Figuras
+
+| Caso | Iterados aceitos | Com tentativas do retrocesso |
+|---|---|---|
+| Quadrática, $\gamma=10$ | [Figura](resultados/descida-mais-ingreme/quadratica-gama10.png) | [Figura detalhada](resultados/descida-mais-ingreme/quadratica-gama10-com-tentativas.png) |
+| Quadrática, $\gamma=50$ | [Figura](resultados/descida-mais-ingreme/quadratica-gama50.png) | [Figura detalhada](resultados/descida-mais-ingreme/quadratica-gama50-com-tentativas.png) |
+| Exponencial do livro | [Figura](resultados/descida-mais-ingreme/exponencial-livro.png) | [Figura detalhada](resultados/descida-mais-ingreme/exponencial-livro-com-tentativas.png) |
+| Exponencial com outro ponto inicial | [Figura](resultados/descida-mais-ingreme/exponencial-inicio-alternativo.png) | [Figura detalhada](resultados/descida-mais-ingreme/exponencial-inicio-alternativo-com-tentativas.png) |
+
+### Discussão desta etapa
+
+Com $P=I$, resolver $Pd=-g$ dá a direção do gradiente descendente e reproduz seus iterados com retrocesso. Nas quadráticas, $g=Hx$ e $P=H$ dão $d=-x$. O retrocesso aceita $t=1$ e o método chega ao ótimo em um passo.
+
+Na exponencial com a configuração do livro, $P_1$ exigiu 20 iterações e $P_2$, 131. Embora ambas as matrizes tenham $\kappa_2(P)=4$, elas escalam eixos diferentes. Perto do ótimo, a Hessiana transformada tem número de condição 1,125 com $P_1$ e 18 com $P_2$. A diferença está de acordo com as trajetórias e as curvas de erro observadas. A escolha $P=H(x^\star)$ deixa a Hessiana transformada igual à identidade no ótimo e levou seis iterações nos dois pontos iniciais testados.
+
+### Código
+
+- [Implementação da descida mais íngreme](metodos/descida_mais_ingreme.py)
+- [Execução dos experimentos](experimentos/descida_mais_ingreme.py)
+
+## Referências
+
+- BOYD, S.; VANDENBERGHE, L. *Convex Optimization*. Cambridge University Press, 2004. Seções 9.2 a 9.4. [Livro](https://web.stanford.edu/~boyd/cvxbook/)
+- [Código original das figuras 9.3 a 9.5 e 9.11 a 9.15](https://web.stanford.edu/~boyd/cvxbook/cvxbook_examples/chap9/figure_9_3.m)
