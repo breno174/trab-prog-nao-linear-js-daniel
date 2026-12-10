@@ -19,6 +19,9 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m experimentos.gradiente_descendente
 .\.venv\Scripts\python.exe -m experimentos.descida_mais_ingreme
 .\.venv\Scripts\python.exe -m experimentos.newton
+.\.venv\Scripts\python.exe -m experimentos.newton_com_igualdades
 ```
 
 Cada comando imprime os resultados numéricos e gera duas versões das figuras na pasta do método, em `resultados/`. Os arquivos com sufixo `-com-tentativas` incluem os passos intermediários da busca em reta.
+
+O último comando roda a Parte 2. A semente 42 reproduz a matriz e o ponto inicial. As 150 coordenadas das duas soluções ficam em [solucoes.txt](resultados/newton-com-igualdades/solucoes.txt).

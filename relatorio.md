@@ -209,7 +209,70 @@ Newton atingiu o alvo com menos iterações na exponencial. Cada iteração envo
 - [Implementação do método de Newton](metodos/newton.py)
 - [Execução dos experimentos](experimentos/newton.py)
 
+## Parte 2 — Newton com início factível
+
+### Problema e geração da instância
+
+O enunciado pede minimizar $f(x)=\sum_{i=1}^{150}x_i\log x_i$ sujeito a $Ax=b$, com $x_i>0$. A semente 42 gera uma matriz $A\in\mathbb{R}^{40\times150}$ com entradas normais padrão independentes e um vetor $\hat x$ com componentes uniformes em $(0,1]$. O código verifica que $\operatorname{posto}(A)=40$. A definição $b=A\hat x$ garante que $x^{(0)}=\hat x$ satisfaz a igualdade e o domínio positivo.
+
+Para cada termo, a primeira derivada é $1+\log x_i$ e a segunda é $1/x_i$. As derivadas mistas são zero, de modo que
+
+$$
+\nabla f(x)=\begin{bmatrix}1+\log x_1\\ \vdots\\1+\log x_{150}\end{bmatrix},\qquad
+\nabla^2 f(x)=\operatorname{diag}(1/x_1,\ldots,1/x_{150}).
+$$
+
+### Passo de Newton e parâmetros
+
+Aplicamos o Algoritmo 10.1 da página 528 do livro. Em cada iterado, resolvemos o sistema da equação (10.11), na página 526.
+
+$$
+\begin{bmatrix}
+H(x)&A^\top\\ A&0
+\end{bmatrix}
+\begin{bmatrix}d\\w\end{bmatrix}
+=
+\begin{bmatrix}-\nabla f(x)\\0\end{bmatrix}.
+$$
+
+A segunda linha dá $Ad=0$, então $A(x+td)=Ax=b$, a menos de arredondamento numérico. A atualização usa retrocesso a partir de $t=1$, com $\alpha=0{,}1$ e $\beta=0{,}7$, os mesmos valores da Parte 1. O passo vai sendo multiplicado por $\beta$ até que todas as coordenadas permaneçam positivas e a condição de Armijo seja satisfeita. Usamos $d^\top H(x)d/2\le10^{-14}$ como critério de parada para obter precisão na comparação das soluções. O limite de 100 iterações protege a execução caso o critério não seja atingido.
+
+### Verificação pelo problema dual
+
+Para obter uma referência na mesma instância, também resolvemos o dual, como no item (c) do exercício 10.15 do livro. Ao minimizar o lagrangiano em $x$ com $\nu$ fixo, obtemos $x_i(\nu)=\exp(-1-(A^\top\nu)_i)$. A função dual é $g(\nu)=-b^\top\nu-\sum_i x_i(\nu)$. Aplicamos o Newton sem restrições da Parte 1 à função $-g$ com início em $\nu=0$ e a mesma tolerância de decremento. O gradiente de $-g$ é $b-Ax(\nu)$ e sua Hessiana é $A\operatorname{diag}(x(\nu))A^\top$.
+
+### Resultados da instância com semente 42
+
+| Medida | Valor |
+|---|---:|
+| Custo de $\hat x$ | $-37{,}643665626777$ |
+| Custo final de Newton com início factível | $-49{,}973731057776$ |
+| Custo de $x$ recuperado pelo dual | $-49{,}973731057776$ |
+| Iterações, Newton factível / Newton dual | 7 / 5 |
+| Maior $\|Ax^{(k)}-b\|_2$ ao longo dos iterados factíveis | $2{,}43\times10^{-14}$ |
+| $\|Ax-b\|_2$ no ponto final factível | $1{,}91\times10^{-14}$ |
+| $\|\nabla f(x)+A^\top w\|_2$ no ponto final factível | $1{,}36\times10^{-13}$ |
+| Distância entre as duas soluções primais | $7{,}73\times10^{-14}$ |
+| Distância entre os multiplicadores | $6{,}87\times10^{-15}$ |
+| Menor coordenada do ponto final factível | $0{,}1810$ |
+| $\kappa_2(H)$ no início / no ponto final factível | 111,040 / 6,416 |
+| $\lambda^2/2$ no ponto final factível | $3{,}85\times10^{-27}$ |
+
+Na primeira atualização, os candidatos com $t=1$ e $t=0{,}7$ saíram do domínio positivo. O método aceitou $t=0{,}49$ no primeiro passo e $t=1$ nas seis atualizações seguintes. A igualdade permaneceu satisfeita dentro da precisão numérica, e todas as coordenadas aceitas foram estritamente positivas.
+
+A concordância dos pontos, custos e multiplicadores sustenta a solução encontrada. A diferença assinada entre o custo factível e o limite dual calculado foi $-7{,}1\times10^{-15}$, da ordem do arredondamento em dupla precisão. O gráfico usa o módulo dessa diferença. O Newton factível resolve um sistema de ordem 190 por iteração, e o Newton dual trabalha com uma Hessiana de ordem 40. As contagens da tabela medem iterações.
+
+### Figuras e dados
+
+O painel com curvas de nível mostra uma seção afim que contém o ponto inicial, o primeiro iterado e o ponto final. As direções do plano são factíveis até erro de arredondamento, e as curvas aparecem na região com coordenadas positivas. Os demais painéis usam todos os iterados para mostrar a convergência, os resíduos e o tamanho dos passos.
+
+- [Convergência de Newton com igualdades](resultados/newton-com-igualdades/convergencia.png)
+- [Convergência com as tentativas rejeitadas](resultados/newton-com-igualdades/convergencia-com-tentativas.png)
+- [Vetor inicial e coordenadas das duas soluções](resultados/newton-com-igualdades/solucoes.txt)
+- [Implementação de Newton com início factível](metodos/newton_com_igualdades.py)
+- [Geração da instância, comparação dual e figuras](experimentos/newton_com_igualdades.py)
+
 ## Referências
 
-- BOYD, S.; VANDENBERGHE, L. *Convex Optimization*. Cambridge University Press, 2004. Seções 9.2 a 9.5. [Livro](https://web.stanford.edu/~boyd/cvxbook/)
+- BOYD, S.; VANDENBERGHE, L. *Convex Optimization*. Cambridge University Press, 2004. Seções 9.2 a 9.5, seção 10.2 e exercício 10.15. [Livro](https://web.stanford.edu/~boyd/cvxbook/)
 - [Código original das figuras 9.3 a 9.5, 9.11 a 9.15, 9.19 e 9.20](https://web.stanford.edu/~boyd/cvxbook/cvxbook_examples/chap9/figure_9_3.m)
