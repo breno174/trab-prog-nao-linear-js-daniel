@@ -18,6 +18,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m experimentos.gradiente_descendente
 .\.venv\Scripts\python.exe -m experimentos.descida_mais_ingreme
+.\.venv\Scripts\python.exe -m experimentos.newton
 ```
 
 Cada comando imprime os resultados numéricos e gera duas versões das figuras na pasta do método, em `resultados/`. Os arquivos com sufixo `-com-tentativas` incluem os passos intermediários da busca em reta.

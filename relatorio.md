@@ -143,7 +143,63 @@ Na exponencial com a configuração do livro, $P_1$ exigiu 20 iterações e $P_2
 - [Implementação da descida mais íngreme](metodos/descida_mais_ingreme.py)
 - [Execução dos experimentos](experimentos/descida_mais_ingreme.py)
 
+## Parte 1 — Método de Newton com retrocesso
+
+### Passo de Newton e critério de parada
+
+A seção 9.5 do livro apresenta, na página 484, a aproximação quadrática de Taylor de $f$ em $x$.
+
+$$
+q_x(d) = f(x) + \nabla f(x)^\top d + \tfrac12 d^\top \nabla^2 f(x)d.
+$$
+
+Para minimizar $q_x$, igualamos seu gradiente em relação a $d$ a zero. Isso dá o sistema $\nabla^2 f(x)d=-\nabla f(x)$, que resolvemos a cada iteração com o gradiente e a Hessiana analíticos das duas funções. A Hessiana é definida positiva nesses problemas, então $d$ é uma direção de descida sempre que $\nabla f(x)\ne0$.
+
+O Algoritmo 9.5, na página 487, usa $\lambda^2/2=-\tfrac12\nabla f(x)^\top d$ como estimativa da diferença entre o custo atual e o mínimo do modelo quadrático. Reproduzimos a tolerância do código das figuras 9.19 e 9.20, com $\lambda^2/2\le5\times10^{-9}$. Na busca em reta, começamos com $t=1$ e usamos os parâmetros do exemplo da página 492, $\alpha=0{,}1$ e $\beta=0{,}7$. A atualização é $x\gets x+td$ e o limite é de 3000 iterações.
+
+### Resultados
+
+Mantivemos os pontos iniciais, as funções e as variações usados nos experimentos anteriores.
+
+| Caso | Iterações | Tentativas rejeitadas | Erro final $f(x)-f^\star$ | $\kappa_2(H)$ início / final |
+|---|---:|---:|---:|---:|
+| Quadrática, $\gamma=10$ | 1 | 0 | 0 | 10 / 10 |
+| Quadrática, $\gamma=50$ | 1 | 0 | 0 | 50 / 50 |
+| Exponencial, $x^{(0)}=(-1,1)$ | 5 | 0 | $7{,}863\times10^{-12}$ | 29,655 / 4,500 |
+| Exponencial, $x^{(0)}=(1,1)$ | 7 | 0 | $3{,}912\times10^{-11}$ | 668,755 / 4,500 |
+
+| Caso | Iterados aceitos | Com tentativas do retrocesso |
+|---|---|---|
+| Quadrática, $\gamma=10$ | [Figura](resultados/newton/quadratica-gama10.png) | [Figura detalhada](resultados/newton/quadratica-gama10-com-tentativas.png) |
+| Quadrática, $\gamma=50$ | [Figura](resultados/newton/quadratica-gama50.png) | [Figura detalhada](resultados/newton/quadratica-gama50-com-tentativas.png) |
+| Exponencial do livro | [Figura](resultados/newton/exponencial-livro.png) | [Figura detalhada](resultados/newton/exponencial-livro-com-tentativas.png) |
+| Exponencial com outro ponto inicial | [Figura](resultados/newton/exponencial-inicio-alternativo.png) | [Figura detalhada](resultados/newton/exponencial-inicio-alternativo-com-tentativas.png) |
+
+### Discussão desta etapa
+
+Para a quadrática, o modelo de Taylor coincide com a função, e $\nabla f(x)=Hx$ dá $d=-x$. Com $t=1$, o método chega à origem em uma iteração para ambos os valores de $\gamma$. Na exponencial com o ponto inicial do livro, o erro caiu de $5{,}615\times10^{-6}$ para $7{,}863\times10^{-12}$ no último passo, comportamento compatível com a convergência quadrática perto do ótimo.
+
+O teste de Armijo aceitou $t=1$ em todas as atualizações dos quatro casos. Para verificar a redução do passo, usamos também o teste unidimensional $f(x)=e^x-x$ com início em $x=-3$. O retrocesso rejeitou as cinco primeiras tentativas da primeira iteração e aceitou $t=0{,}7^5=0{,}16807$.
+
+### Comparação com o mesmo erro objetivo
+
+Como os métodos usam critérios de parada diferentes, a tabela compara o primeiro iterado com $f(x^{(k)})-f^\star\le10^{-8}$. A coluna de descida mais íngreme usa $P=H$ nas quadráticas e $P_1=\operatorname{diag}(2,8)$ na exponencial.
+
+| Caso | Gradiente com busca exata | Gradiente com retrocesso | Descida mais íngreme | Newton |
+|---|---:|---:|---:|---:|
+| Quadrática, $\gamma=10$ | 56 | 55 | 1 | 1 |
+| Quadrática, $\gamma=50$ | 51 | 270 | 1 | 1 |
+| Exponencial do livro | 9 | 24 | 12 | 5 |
+| Exponencial com outro ponto inicial | 13 | 23 | 10 | 7 |
+
+Newton atingiu o alvo com menos iterações na exponencial. Cada iteração envolve avaliar a Hessiana e resolver um sistema linear. A comparação mede a quantidade de atualizações até o alvo.
+
+### Código
+
+- [Implementação do método de Newton](metodos/newton.py)
+- [Execução dos experimentos](experimentos/newton.py)
+
 ## Referências
 
-- BOYD, S.; VANDENBERGHE, L. *Convex Optimization*. Cambridge University Press, 2004. Seções 9.2 a 9.4. [Livro](https://web.stanford.edu/~boyd/cvxbook/)
-- [Código original das figuras 9.3 a 9.5 e 9.11 a 9.15](https://web.stanford.edu/~boyd/cvxbook/cvxbook_examples/chap9/figure_9_3.m)
+- BOYD, S.; VANDENBERGHE, L. *Convex Optimization*. Cambridge University Press, 2004. Seções 9.2 a 9.5. [Livro](https://web.stanford.edu/~boyd/cvxbook/)
+- [Código original das figuras 9.3 a 9.5, 9.11 a 9.15, 9.19 e 9.20](https://web.stanford.edu/~boyd/cvxbook/cvxbook_examples/chap9/figure_9_3.m)

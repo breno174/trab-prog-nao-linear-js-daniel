@@ -24,6 +24,7 @@ class Resultado:
     norma_gradiente: float
     convergiu: bool
     tentativas: list[list[Tentativa]] = field(default_factory=list)
+    medida_parada: float = float("nan")
 
     @property
     def iteracoes(self) -> int:
@@ -98,6 +99,7 @@ def minimizar_por_descida(
     calcular_direcao: Callable[[Vetor, Vetor], Vetor],
     busca: Literal["exata", "retrocesso"],
     passo_exato: Callable[[Vetor, Vetor], float] | None = None,
+    medir_parada_na_direcao: Callable[[Vetor, Vetor], float] | None = None,
     alfa: float = 0.1,
     beta: float = 0.7,
     tolerancia: float = 1e-6,
@@ -124,13 +126,22 @@ def minimizar_por_descida(
 
         pontos.append(x)
         valores.append(valor)
-        if norma <= tolerancia or k == max_iteracoes:
+        medida = norma
+        direcao = None
+        if medir_parada_na_direcao is not None:
+            direcao = calcular_direcao(x, g)
+            medida = medir_parada_na_direcao(g, direcao)
+            if not np.isfinite(medida) or medida < 0:
+                raise ValueError("A medida de parada deve ser não negativa e finita.")
+
+        if medida <= tolerancia or k == max_iteracoes:
             return Resultado(
-                np.array(pontos), np.array(valores), norma, norma <= tolerancia,
-                tentativas_por_iteracao,
+                np.array(pontos), np.array(valores), norma, medida <= tolerancia,
+                tentativas=tentativas_por_iteracao, medida_parada=medida,
             )
 
-        direcao = calcular_direcao(x, g)
+        if direcao is None:
+            direcao = calcular_direcao(x, g)
         tentativas = [] if registrar_tentativas else None
         if busca == "retrocesso":
             passo = _retrocesso(objetivo, x, valor, direcao, g @ direcao, alfa, beta, tentativas)

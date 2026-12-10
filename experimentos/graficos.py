@@ -4,7 +4,7 @@ from pathlib import Path
 
 import matplotlib
 import numpy as np
-from matplotlib.ticker import LogLocator
+from matplotlib.ticker import LogLocator, MaxNLocator
 
 from metodos._descida import Resultado
 
@@ -68,6 +68,8 @@ def salvar_graficos(
         ylabel=r"$f(x^{(k)}) - f(x^\star)$",
     )
     erros.grid(True, which="major", alpha=0.25)
+    if max(resultado.iteracoes for _, resultado in resultados) < 3:
+        erros.xaxis.set_major_locator(MaxNLocator(integer=True))
     if legenda_externa:
         simbolos, legendas = trajetoria.get_legend_handles_labels()
         fig.legend(simbolos, legendas, loc="outside lower center", ncols=3, frameon=False)
@@ -147,8 +149,13 @@ def salvar_graficos_com_tentativas(
         eixo.set(xlabel="Iteração (tentativas entre inteiros)", ylabel=r"$f(x) - f(x^\star)$")
         eixo.grid(True, which="major", alpha=0.25)
     erros.set_title("Erro em todos os pontos avaliados")
-    erros_zoom.set_title("Ampliação das três primeiras iterações")
-    erros_zoom.set_xticks([0, 1, 2, 3])
+    fim_zoom = min(3, max(resultado.iteracoes for _, resultado in resultados))
+    if fim_zoom < 3:
+        erros.xaxis.set_major_locator(MaxNLocator(integer=True))
+        erros_zoom.set_title(f"Ampliação até a iteração {fim_zoom}")
+    else:
+        erros_zoom.set_title("Ampliação das três primeiras iterações")
+    erros_zoom.set_xticks(range(fim_zoom + 1))
 
     simbolos, legendas = percurso.get_legend_handles_labels()
     fig.legend(simbolos, legendas, loc="outside lower center", ncols=3, frameon=False)
