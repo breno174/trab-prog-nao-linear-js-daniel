@@ -104,6 +104,8 @@ O algoritmo usa a direção sem normalização do livro, obtida pelo sistema $Pd
 
 ### Matrizes e condicionamento
 
+Para atender à orientação da página 2 do enunciado, cada comparação mantém a função, o ponto inicial, a tolerância e os parâmetros de retrocesso fixos. A matriz $P$ é a variável experimental. Os casos com outro $\gamma$ ou outro ponto inicial são comparações independentes, nas quais repetimos o teste das matrizes.
+
 Na quadrática, usamos a matriz identidade $P=I$ como referência, a Hessiana $P=H=\operatorname{diag}(1,\gamma)$ para ajustar a escala à curvatura e $P=\operatorname{diag}(4,1)$, com peso 4 em $x_1$ e 1 em $x_2$, para acentuar a diferença de curvatura entre os eixos. Na exponencial, começamos com $P_1=\operatorname{diag}(2,8)$ e $P_2=\operatorname{diag}(8,2)$, da página 481. Também usamos $P=H(x^\star)$ como referência experimental, já que o ponto ótimo desta função é conhecido analiticamente.
 
 A mudança de coordenadas $\bar x=P^{1/2}x$ produz a Hessiana transformada $\bar H=P^{-1/2}HP^{-1/2}$. A tabela mostra $\kappa_2(\bar H)$ no ponto inicial e no ótimo. A Hessiana original tem número de condição 10 ou 50 nas quadráticas. Na exponencial, ele vale 29,655 em $(-1,1)$, 668,755 em $(1,1)$ e 4,5 no ótimo.
@@ -124,6 +126,8 @@ A mudança de coordenadas $\bar x=P^{1/2}x$ produz a Hessiana transformada $\bar
 | Exponencial, $x^{(0)}=(1,1)$ | $H(x^\star)$ | 4,5 | 270,505 / 1 | 6 | 0 |
 
 ### Figuras
+
+Os três painéis superiores mostram as curvas de nível e os iterados em $\bar x=P^{1/2}x$, com a mesma proporção entre os eixos dentro de cada painel. As curvas mantêm os níveis de custo da função original. Os painéis inferiores comparam as trajetórias em $x$ e o erro por iteração. Na versão com tentativas, as cruzes indicam os passos rejeitados nas coordenadas originais e na curva de erro.
 
 | Caso | Iterados aceitos | Com tentativas do retrocesso |
 |---|---|---|
@@ -157,6 +161,8 @@ Para minimizar $q_x$, igualamos seu gradiente em relação a $d$ a zero. Isso d�
 
 O Algoritmo 9.5, na página 487, usa $\lambda^2/2=-\tfrac12\nabla f(x)^\top d$ como estimativa da diferença entre o custo atual e o mínimo do modelo quadrático. Reproduzimos a tolerância do código das figuras 9.19 e 9.20, com $\lambda^2/2\le5\times10^{-9}$. Na busca em reta, começamos com $t=1$ e usamos os parâmetros do exemplo da página 492, $\alpha=0{,}1$ e $\beta=0{,}7$. A atualização é $x\gets x+td$ e o limite é de 3000 iterações.
 
+O requisito específico de Newton no enunciado é a busca por retrocesso. A direção usa a Hessiana avaliada no iterado atual, que é constante nas quadráticas e muda ao longo da trajetória na exponencial.
+
 ### Resultados
 
 Mantivemos os pontos iniciais, as funções e as variações usados nos experimentos anteriores.
@@ -167,6 +173,10 @@ Mantivemos os pontos iniciais, as funções e as variações usados nos experime
 | Quadrática, $\gamma=50$ | 1 | 0 | 0 | 50 / 50 |
 | Exponencial, $x^{(0)}=(-1,1)$ | 5 | 0 | $7{,}863\times10^{-12}$ | 29,655 / 4,500 |
 | Exponencial, $x^{(0)}=(1,1)$ | 7 | 0 | $3{,}912\times10^{-11}$ | 668,755 / 4,500 |
+
+### Figuras
+
+No plano original, as elipses mostram o conjunto $v^\top H_k v=1$ centrado em $x^{(k)}$ para $k=0,1$, como na Figura 9.19 do livro. O painel de convergência compara o erro real com $\lambda^2/2$ e indica a tolerância usada na parada. Os painéis inferiores mostram a aproximação quadrática de Taylor ao longo do primeiro passo e os valores de $t$ aceitos pelo retrocesso.
 
 | Caso | Iterados aceitos | Com tentativas do retrocesso |
 |---|---|---|

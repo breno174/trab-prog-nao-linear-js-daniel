@@ -6,7 +6,7 @@ import matplotlib
 import numpy as np
 from matplotlib.ticker import LogLocator, MaxNLocator
 
-from metodos._descida import Resultado
+from metodos._descida import Resultado, Vetor
 
 from .problemas import Experimento
 
@@ -17,18 +17,61 @@ from matplotlib import pyplot as plt
 ESTILOS = (("#0072b2", "o"), ("#b84c00", "s"), ("#008563", "^"))
 
 
-def _desenhar_contornos(eixo, experimento: Experimento, resultados: list[tuple[str, Resultado]]):
+def _desenhar_contornos(
+    eixo,
+    experimento: Experimento,
+    resultados: list[tuple[str, Resultado]],
+    *,
+    transformacao: Vetor | None = None,
+    pontos_adicionais: Vetor | None = None,
+    escala_igual: bool = False,
+):
     f_otimo = experimento.objetivo(experimento.otimo)
     pontos = np.vstack([experimento.otimo, *(r.pontos for _, r in resultados)])
+    if pontos_adicionais is not None:
+        pontos = np.vstack([pontos, pontos_adicionais])
+    if transformacao is not None:
+        pontos = pontos @ transformacao.T
+
     inferior, superior = pontos.min(axis=0), pontos.max(axis=0)
     margem = 0.2 * (superior - inferior)
+    if transformacao is not None or escala_igual:
+        centro = (inferior + superior) / 2
+        raio = 0.65 * np.max(superior - inferior)
+        inferior, superior = centro - raio, centro + raio
+        margem = np.zeros(2)
+        eixo.set_aspect("equal")
+
     eixos = [np.linspace(a, b, 300) for a, b in zip(inferior - margem, superior + margem)]
     xx, yy = np.meshgrid(*eixos)
-    zz = experimento.objetivo(np.array([xx.ravel(), yy.ravel()])).reshape(xx.shape)
+    grade = np.array([xx.ravel(), yy.ravel()])
+    if transformacao is not None:
+        grade = np.linalg.solve(transformacao, grade)
+    zz = experimento.objetivo(grade).reshape(xx.shape)
     lacuna_inicial = experimento.objetivo(experimento.x0) - f_otimo
     niveis = f_otimo + lacuna_inicial * np.array([0.025, 0.075, 0.2, 0.45, 0.75, 1, 1.5])
     eixo.contour(xx, yy, zz, levels=niveis, colors="#a0aab6", linewidths=0.9)
     return eixos
+
+
+def desenhar_rejeicoes(eixo_plano, eixo_erro, resultado: Resultado, f_otimo: float, cor: str):
+    tentativas = [
+        (k + j / (len(grupo) + 1), tentativa)
+        for k, grupo in enumerate(resultado.tentativas)
+        for j, tentativa in enumerate(grupo, 1)
+    ]
+    if not tentativas:
+        return
+
+    pontos = np.array([tentativa.ponto for _, tentativa in tentativas])
+    indices = np.array([indice for indice, _ in tentativas])
+    erros = np.array([tentativa.valor - f_otimo for _, tentativa in tentativas])
+    eixo_plano.scatter(*pontos.T, marker="x", s=13, color=cor, alpha=0.3, zorder=2)
+    locais = np.concatenate((np.arange(len(resultado.valores)), indices))
+    valores = np.concatenate((resultado.valores - f_otimo, erros))
+    ordem = np.argsort(locais)
+    eixo_erro.plot(locais[ordem], valores[ordem], color=cor, linewidth=0.8, alpha=0.3)
+    eixo_erro.scatter(indices, erros, marker="x", s=13, color=cor, alpha=0.3, zorder=2)
 
 
 def salvar_graficos(
