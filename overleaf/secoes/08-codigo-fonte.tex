@@ -1,0 +1,40 @@
+\appendix
+
+\newcommand{\anexarcodigo}[2]{%
+  \subsection{#1}%
+  \lstinputlisting[style=python]{anexos/#2}%
+}
+
+\section{Implementação dos métodos}
+\label{ap:metodos}
+
+Os módulos listados a seguir também estão disponíveis em texto no
+diretório \texttt{anexos/} do projeto LaTeX.
+
+\anexarcodigo{Rotinas compartilhadas de descida e busca em reta}{metodos/_descida.py}
+\anexarcodigo{Gradiente descendente}{metodos/gradiente_descendente.py}
+\anexarcodigo{Descida mais íngreme}{metodos/descida_mais_ingreme.py}
+\anexarcodigo{Newton sem restrições}{metodos/newton.py}
+\anexarcodigo{Newton com igualdades}{metodos/newton_com_igualdades.py}
+
+\section{Reprodução dos experimentos}
+\label{ap:experimentos}
+
+Com as dependências de \texttt{anexos/requirements.txt} instaladas,
+execute os módulos abaixo a partir do diretório \texttt{anexos/}.
+O arquivo \texttt{solucoes.txt} contém as coordenadas da instância e
+das duas soluções da Parte 2.
+
+\begin{verbatim}
+python -m experimentos.gradiente_descendente
+python -m experimentos.descida_mais_ingreme
+python -m experimentos.newton
+python -m experimentos.newton_com_igualdades
+\end{verbatim}
+
+\anexarcodigo{Funções e configurações da Parte 1}{experimentos/problemas.py}
+\anexarcodigo{Geração de gráficos}{experimentos/graficos.py}
+\anexarcodigo{Experimento de gradiente descendente}{experimentos/gradiente_descendente.py}
+\anexarcodigo{Experimento de descida mais íngreme}{experimentos/descida_mais_ingreme.py}
+\anexarcodigo{Experimento de Newton sem restrições}{experimentos/newton.py}
+\anexarcodigo{Experimento de Newton com igualdades}{experimentos/newton_com_igualdades.py}

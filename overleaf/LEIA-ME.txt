@@ -1,0 +1,12 @@
+ARTIGO DE PROGRAMAÇÃO NÃO LINEAR
+
+1. Para importar, escolha New Project e Upload Project no Overleaf e
+   envie artigo-overleaf.zip. O ponto de entrada é main.tex, na raiz.
+2. Em main.tex, substitua [Nome completo] pelo nome a ser publicado.
+3. Edite os arquivos em secoes/. Os resultados e a explicação do
+   gradiente descendente estão em 03-gradiente-descendente.tex.
+   Cada método e a Parte 2 têm um arquivo separado.
+4. As imagens do artigo ficam em figuras/. A bibliografia fica em
+   referencias.bib. O diretório anexos/ reúne fontes e dados.
+5. Para atualizar uma seção num projeto já importado, substitua o
+   arquivo correspondente no Overleaf e recompile.

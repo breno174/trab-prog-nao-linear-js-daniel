@@ -1,0 +1,48 @@
+\section{Discussão}
+
+Para comparar métodos com critérios de parada distintos, contamos a
+primeira iteração que atingiu $\distanciaCusto\le10^{-8}$ na Parte 1.
+Na descida mais íngreme, a Tabela~\ref{tab:comparacao} usa $P=H$ para
+as quadráticas e $P=P_1$ para a exponencial.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Iterações até um alvo comum de erro no custo.}
+\label{tab:comparacao}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Caso & \shortstack{Gradiente\\exata} & \shortstack{Gradiente\\retrocesso}
+ & \shortstack{Descida\\mais íngreme} & Newton \\
+\midrule
+Quadrática, $\gamma=10$ & 56 & 55 & 1 & 1 \\
+Quadrática, $\gamma=50$ & 51 & 270 & 1 & 1 \\
+Exponencial, $(-1,1)$ & 9 & 24 & 12 & 5 \\
+Exponencial, $(1,1)$ & 13 & 23 & 10 & 7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Na quadrática, a Hessiana constante representa exatamente a curvatura.
+Por isso, usá-la em Newton ou como matriz da norma permite atingir o
+ótimo em um passo. Na exponencial, Newton atingiu o alvo em menos
+iterações entre as configurações da tabela. A comparação mede
+atualizações. A medição de tempo ou do total de avaliações requer
+considerar o trabalho interno da busca exata e o custo de avaliar e
+resolver sistemas com a Hessiana.
+
+Na Parte 2, a construção $b=A\hat x$ viabilizou um início positivo e
+factível. O sistema linear de Newton preservou as igualdades, e a busca
+em reta preservou a positividade. O acordo entre os métodos primal e
+dual, junto com os resíduos finais, permitiu verificar a solução.
+
+\section{Conclusão}
+
+Os experimentos mostram como a regra de busca e a geometria da função
+determinam o avanço obtido em cada iteração. Para a descida mais
+íngreme, a comparação entre $P_1$ e $P_2$ revela o efeito da orientação
+da norma, que aparece no condicionamento da Hessiana transformada.
+Para Newton, a aproximação quadrática explica a solução em um passo
+nas quadráticas e a redução acentuada do erro nas últimas iterações da
+exponencial. No problema com igualdades, Newton com início factível
+reduziu o custo mantendo a factibilidade dentro da precisão numérica.

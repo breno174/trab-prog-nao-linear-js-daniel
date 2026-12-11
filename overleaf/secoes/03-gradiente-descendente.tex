@@ -1,0 +1,82 @@
+\section{Gradiente descendente}
+\label{sec:gradiente}
+
+O Algoritmo 9.3 de \cite[página 466]{boyd2004} separa a escolha da
+direção da escolha do passo. Em cada iterado, calculamos
+$d=-\nabla f(x)$ para apontar no sentido de maior redução local na norma
+euclidiana. Em seguida, escolhemos $t$ e atualizamos $x$. Comparamos
+duas regras para escolher $t$.
+
+\begin{itemize}
+ \item \textbf{Busca exata.} Escolhe o menor custo ao longo da direção
+ disponível. Na quadrática, a função restrita à reta é uma parábola e
+ seu minimizador dá $t=-\nabla f(x)^\top d/(d^\top H d)$. Na exponencial,
+ delimitamos a raiz da derivada direcional e aplicamos bisseção. A
+ tolerância $10^{-12}\max(1,t)$ para a largura do intervalo mantém
+ a busca interna precisa em relação ao critério externo.
+ \item \textbf{Retrocesso.} Aplica a Equação~\eqref{eq:armijo}. Na
+ primeira iteração da quadrática, $t=0{,}343$ reduz o custo de 55 para
+ 51,11, uma redução insuficiente para Armijo. O teste aceita
+ $t=0{,}2401$ e o custo cai para 38,69. A busca exata, na mesma direção
+ inicial, escolhe $t\approx0{,}1818$ e chega ao custo 36,82.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Gradiente descendente. O número de iterações segue a tolerância
+de estacionariedade da Seção~\ref{sec:protocolo}.}
+\label{tab:gradiente}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Caso & $\kappaDois(H(x^{(0)}))$ & Busca exata & Retrocesso \\
+\midrule
+Quadrática, $\gamma=10$ & 10 & 83 & 82 \\
+Quadrática, $\gamma=50$ & 50 & 75 & 404 \\
+Exponencial, $x^{(0)}=(-1,1)$ & $29{,}66$ & 14 & 36 \\
+Exponencial, $x^{(0)}=(1,1)$ & $668{,}75$ & 21 & 36 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Na quadrática de referência (Figura~\ref{fig:gradiente-quadratica}),
+a busca exata reproduziu os iterados e
+custos analíticos da página 469 dentro de tolerância relativa de
+$10^{-12}$. Aumentar $\gamma$ estreitou as curvas de nível na direção
+$x_2$ e mudou a direção inicial do gradiente. Com isso, o retrocesso
+passou de 82 a 404 iterações. A contagem da busca exata caiu de 83 para
+75 nesse percurso. O condicionamento indica a disparidade de curvaturas,
+enquanto a trajetória também depende da direção inicial e dos passos
+aceitos.
+
+Em um teste complementar com busca exata, mantivemos $x^{(0)}=(10,1)$
+e a tolerância $10^{-6}$ e usamos $\gamma=2$. A busca convergiu em
+9 iterações. O custo inicial passou de 55, para $\gamma=10$, a 51,
+para $\gamma=2$, pois mudamos o peso de $x_2^2$ na função. O ótimo
+permaneceu em $(0,0)$. Com $\gamma=2$, as curvaturas são mais próximas
+entre si e as curvas de nível são menos alongadas. Na primeira iteração,
+o custo ficou em aproximadamente $0{,}926$, ante $36{,}82$ na função
+de referência. A redução na contagem de iterações descreve o efeito
+de mudar a função sobre a convergência do mesmo método.
+
+Na exponencial, a Figura~\ref{fig:gradiente-exponencial} mostra que a
+busca exata usou menos atualizações no caso de referência. Isso também
+ocorreu no outro ponto inicial, de acordo com a tendência descrita na
+página 470. O custo por atualização depende da busca aplicada. A bisseção faz
+várias avaliações do gradiente para encontrar um único passo.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{gradiente-quadratica.png}
+\caption{Quadrática com $\gamma=10$. À esquerda, curvas de nível e
+trajetórias. À direita, erro de custo por iteração.}
+\label{fig:gradiente-quadratica}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{gradiente-exponencial.png}
+\caption{Gradiente descendente no exemplo exponencial do livro.
+Cada curva representa uma regra de busca em reta.}
+\label{fig:gradiente-exponencial}
+\end{figure}

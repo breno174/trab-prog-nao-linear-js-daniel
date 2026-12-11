@@ -1,0 +1,96 @@
+\section{Newton com restrições de igualdade}
+\label{sec:parte-dois}
+
+\subsection{Instância e derivadas}
+
+O problema da segunda parte do enunciado \cite{santos2026} é
+\[
+ \underset{x\in\R_{++}^{150}}{\operatorname{minimizar}}
+ \ \sum_{i=1}^{150}x_i\log x_i
+ \quad\text{sujeito a}\quad Ax=b,
+ \qquad A\in\R^{40\times150}.
+\]
+A semente 42 reproduz a matriz $A$ de entradas normais padrão e o
+vetor $\hat x$ de componentes uniformes em $(0,1]$. Verificamos o posto
+40 de $A$ para garantir independência entre as linhas. Com $b=A\hat x$,
+o ponto inicial $x^{(0)}=\hat x$ satisfaz as igualdades e tem todas as
+coordenadas positivas.
+
+A primeira e a segunda derivadas de $x_i\log x_i$ são $1+\log x_i$ e
+$1/x_i$. Como cada termo depende de uma única coordenada,
+\[
+ (\nabla f(x))_i=1+\log x_i,\qquad
+ H(x)=\diag(1/x_1,\ldots,1/x_{150}).
+\]
+A Hessiana é definida positiva no domínio, e as igualdades definem
+um conjunto afim. Assim, a função é estritamente convexa no conjunto
+factível.
+
+\subsection{Início factível e verificação pelo dual}
+
+Para aplicar o Algoritmo 10.1 de \cite[páginas 526 a 528]{boyd2004},
+minimizamos o modelo quadrático de Newton impondo $Ad=0$. O passo $d$
+e o multiplicador $w$ são obtidos pelo sistema
+\[
+ \begin{bmatrix}H(x)&A^\top\\A&0\end{bmatrix}
+ \begin{bmatrix}d\\w\end{bmatrix}
+ =
+ \begin{bmatrix}-\nabla f(x)\\0\end{bmatrix}.
+\]
+A condição $Ad=0$ preserva a igualdade $Ax=b$ durante a atualização.
+O retrocesso parte de $t=1$, com os mesmos $\alpha$ e $\beta$ da
+Parte 1, e exige positividade e redução suficiente do custo. A
+tolerância $d^\top H(x)d/2\le10^{-14}$ foi escolhida para comparar as
+soluções com precisão. O limite de 100 passos serve de proteção.
+
+Como verificação independente da direção primal, resolvemos também o
+dual, seguindo o item (c) do Exercício 10.15 de \cite{boyd2004}.
+A condição de estacionariedade do lagrangiano com multiplicador
+$\nu$ dá $x_i(\nu)=\exp(-1-(A^\top\nu)_i)$. A função dual resultante é
+$g(\nu)=-b^\top\nu-\sum_i x_i(\nu)$. Aplicamos o Newton sem restrições à
+função $-g$, com $\nu^{(0)}=0$ e a mesma tolerância de decremento.
+O gradiente de $-g$ é $b-Ax(\nu)$ e sua Hessiana é
+$A\diag(x(\nu))A^\top$.
+
+\subsection{Resultados}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Solução primal e verificação dual para a instância com
+150 variáveis e 40 igualdades.}
+\label{tab:igualdades}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Medida & Valor \\
+\midrule
+Custo inicial $f(\hat x)$ & $-37{,}643665626777$ \\
+Custo final primal & $-49{,}973731057776$ \\
+Custo do ponto recuperado pelo dual & $-49{,}973731057776$ \\
+Iterações, Newton factível / Newton dual & $7/5$ \\
+Maior resíduo $\norma{Ax^{(k)}-b}$ ao longo dos iterados & $2{,}43\times10^{-14}$ \\
+Resíduo de estacionariedade primal no ponto final & $1{,}36\times10^{-13}$ \\
+Distância entre as soluções primais & $7{,}73\times10^{-14}$ \\
+Distância entre os multiplicadores & $6{,}87\times10^{-15}$ \\
+Menor coordenada do ponto primal final & $0{,}1810$ \\
+$\kappaDois(H)$ no início / fim do Newton factível & $111{,}040/6{,}416$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Na primeira atualização, $t=1$ e $t=0{,}7$ produziram candidatos fora
+do domínio. O retrocesso aceitou $t=0{,}49$ nessa atualização e
+$t=1$ nas seis seguintes. A Tabela~\ref{tab:igualdades} mostra a
+concordância numérica entre as soluções. A diferença assinada entre o
+custo primal e o limite dual calculado foi $-7{,}1\times10^{-15}$, da
+ordem do arredondamento em dupla precisão.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{newton-igualdades.png}
+\caption{Newton com início factível. A seção de curvas de nível contém
+o ponto inicial, o primeiro iterado e o iterado final. Os demais
+painéis mostram a diferença absoluta de custo em relação ao limite
+dual, os resíduos e as tentativas de passo.}
+\label{fig:igualdades}
+\end{figure}

@@ -1,0 +1,67 @@
+\section{Problemas sem restrições e protocolo}
+\label{sec:protocolo}
+
+\subsection{Função quadrática}
+
+No exemplo da página 469 de \cite{boyd2004}, a função, o gradiente e a
+Hessiana são
+\begin{align*}
+ f_{\mathrm{q}}(x_1,x_2)&=\tfrac12(x_1^2+\gamma x_2^2), \qquad \gamma>0,\\
+ \nabla f_{\mathrm{q}}(x)&=\begin{bmatrix}x_1\\\gamma x_2\end{bmatrix},
+ &\nabla^2 f_{\mathrm{q}}(x)&=\diag(1,\gamma).
+\end{align*}
+As primeiras derivadas vêm da regra da potência. O gradiente é separado
+por coordenada, de modo que as derivadas mistas são nulas. O mínimo
+ocorre em $x^\star=(0,0)$ e vale $f^\star=0$. Usamos primeiro
+$\gamma=10$ e $x^{(0)}=(10,1)$, como na Figura 9.2 do livro. Em seguida
+aumentamos $\gamma$ para 50 com o mesmo início.
+
+\subsection{Função exponencial}
+
+A função da equação (9.20) de \cite{boyd2004} é
+\[
+ f_{\mathrm{e}}(x_1,x_2)=
+ \underbrace{e^{x_1+3x_2-0{,}1}}_{u}+
+ \underbrace{e^{x_1-3x_2-0{,}1}}_{v}+
+ \underbrace{e^{-x_1-0{,}1}}_{w}.
+\]
+Pela regra da cadeia, $\partial_1(u,v,w)=(u,v,-w)$ e
+$\partial_2(u,v,w)=(3u,-3v,0)$. Aplicando essas relações ao custo e ao
+gradiente, obtemos
+\[
+ \nabla f_{\mathrm{e}}(x)=
+ \begin{bmatrix}u+v-w\\3(u-v)\end{bmatrix},
+ \qquad
+ \nabla^2 f_{\mathrm{e}}(x)=
+ \begin{bmatrix}u+v+w&3(u-v)\\3(u-v)&9(u+v)\end{bmatrix}.
+\]
+A Hessiana é definida positiva porque resulta da soma de produtos
+externos com pesos positivos cujos vetores geram $\R^2$. Para encontrar
+o mínimo, a segunda componente do gradiente dá $u=v$ e, portanto,
+$x_2=0$. A primeira dá $2e^{x_1}=e^{-x_1}$, de modo que
+$x^\star=(-\tfrac12\log 2,0)$ e $f^\star=2\sqrt{2}\,e^{-0{,}1}$.
+O ponto inicial $(-1,1)$ vem do código oficial das figuras
+\cite{boydfiguras}. A variação começa em $(1,1)$.
+
+\subsection{Retrocesso, parada e erro}
+
+Cada atualização tem a forma $x^{(k+1)}=x^{(k)}+t_kd_k$.
+O retrocesso começa com $t=1$ e aplica o teste de Armijo
+\begin{equation}
+ f(x+td)\le f(x)+\alpha t\nabla f(x)^\top d.
+ \label{eq:armijo}
+\end{equation}
+Se o teste falha, a busca substitui $t$ por $\beta t$. O parâmetro
+$\alpha$ define a fração mínima da redução prevista pela aproximação
+linear, e $\beta$ controla o encolhimento do passo. Usamos
+$\alpha=0{,}1$ e $\beta=0{,}7$ para reproduzir o exemplo exponencial do
+livro e manter uma regra comum nos demais testes \cite[páginas 464, 470,
+481 e 492]{boyd2004}.
+
+Para o gradiente e a descida mais íngreme, a parada usa
+$\norma{\nabla f(x)}\le10^{-6}$, o mesmo nível de estacionariedade nos
+dois métodos. Newton usa o decremento descrito na Seção~\ref{sec:newton}.
+O limite de 3000 atualizações protege as execuções sem restrições. Os
+gráficos de convergência usam $\distanciaCusto$, a diferença entre o
+custo do iterado e o menor valor da função. As execuções do quadro
+experimental usaram Python 3.11, NumPy e Matplotlib.

@@ -1,0 +1,61 @@
+\section{Método de Newton sem restrições}
+\label{sec:newton}
+
+Em Newton, o modelo de Taylor de segunda ordem em $x$ é
+\[
+ q_x(d)=f(x)+\nabla f(x)^\top d+\tfrac12 d^\top H(x)d.
+\]
+O gradiente do modelo em relação a $d$ é $\nabla f(x)+H(x)d$.
+Igualá-lo a zero fornece a direção pelo sistema
+$H(x)d=-\nabla f(x)$ \cite[página 484]{boyd2004}. A Hessiana é
+avaliada a cada iterado. Na exponencial, isso muda a escala e a
+orientação da direção ao longo da trajetória.
+
+O Algoritmo 9.5 usa a estimativa $\lambda^2/2=-\nabla f(x)^\top d/2$
+como critério de parada \cite[página 487]{boyd2004}. Usamos tolerância
+$5\times10^{-9}$, equivalente à precisão do teste adotado no código
+oficial das figuras \cite{boydfiguras}. O passo é escolhido por
+retrocesso com os parâmetros da Seção~\ref{sec:protocolo}.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Resultados de Newton. Todos os passos propostos com $t=1$
+foram aceitos nesses casos.}
+\label{tab:newton}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Caso & Iterações & Erro final & $\kappaDois(H)$ início / fim \\
+\midrule
+Quadrática, $\gamma=10$ & 1 & 0 & $10/10$ \\
+Quadrática, $\gamma=50$ & 1 & 0 & $50/50$ \\
+Exponencial, $(-1,1)$ & 5 & $7{,}86\times10^{-12}$ & $29{,}66/4{,}50$ \\
+Exponencial, $(1,1)$ & 7 & $3{,}91\times10^{-11}$ & $668{,}75/4{,}50$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Na quadrática, o modelo coincide com a função e o passo unitário leva à
+origem. Na exponencial de referência, o erro passa de
+$5{,}62\times10^{-6}$ a $7{,}86\times10^{-12}$ na última atualização,
+comportamento compatível com convergência quadrática perto do ótimo.
+As elipses das Figuras~\ref{fig:newton-quadratica} e
+\ref{fig:newton-exponencial} representam a métrica local
+$v^\top H(x^{(k)})v\le1$ nos dois primeiros iterados, como na
+Figura 9.19 do livro.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth,height=0.40\textheight,keepaspectratio]{newton-quadratica.png}
+\caption{Newton na quadrática com $\gamma=10$. O modelo de Taylor e o
+custo coincidem ao longo do primeiro passo.}
+\label{fig:newton-quadratica}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth,height=0.40\textheight,keepaspectratio]{newton-exponencial.png}
+\caption{Newton na exponencial. Os painéis mostram a curvatura nos
+iterados iniciais, o decremento, o primeiro modelo e os passos aceitos.}
+\label{fig:newton-exponencial}
+\end{figure}

@@ -1,0 +1,73 @@
+\section{Descida mais íngreme com norma quadrática}
+
+O método procura a direção que reduz mais a aproximação linear do custo
+por unidade de distância medida pela norma
+$\norma{P^{1/2}d}$, com $P$ simétrica definida positiva. A direção
+sem normalização da Equação (9.25) de \cite[página 476]{boyd2004}
+é obtida resolvendo $Pd=-\nabla f(x)$. Usamos o retrocesso da
+Equação~\eqref{eq:armijo}.
+
+Dentro de cada caso, mantivemos função, ponto inicial, regra de
+retrocesso e tolerância iguais para isolar o efeito de $P$. Para a
+quadrática, usamos a identidade, a própria Hessiana e
+$\diag(4,1)$. Para a exponencial, usamos
+$P_1=\diag(2,8)$ e $P_2=\diag(8,2)$, da página 481, além da
+Hessiana no ótimo conhecido como referência experimental.
+
+A mudança de coordenadas $\bar x=P^{1/2}x$ produz a Hessiana
+$\bar H=P^{-1/2}HP^{-1/2}$. Para uma matriz simétrica definida positiva,
+o número de condição em norma 2 é a razão entre o maior e o menor
+autovalor. Próximo de 1, essa razão indica curvaturas semelhantes.
+Comparamos tanto $\kappaDois(P)$ quanto $\kappaDois(\bar H)$.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Efeito de $P$ no condicionamento e na contagem de iterações.
+A coluna da Hessiana transformada traz os valores no início e no ótimo.}
+\label{tab:matrizes}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Caso & $P$ & $\kappaDois(P)$ & $\kappaDois(\bar H)$ & Iterações \\
+\midrule
+Quadrática, $\gamma=10$ & $I$ & 1 & $10/10$ & 82 \\
+ & $H$ & 10 & $1/1$ & 1 \\
+ & $\diag(4,1)$ & 4 & $40/40$ & 319 \\
+Quadrática, $\gamma=50$ & $I$ & 1 & $50/50$ & 404 \\
+ & $H$ & 50 & $1/1$ & 1 \\
+ & $\diag(4,1)$ & 4 & $200/200$ & 1588 \\
+Exponencial, $(-1,1)$ & $P_1$ & 4 & $13{,}355/1{,}125$ & 20 \\
+ & $P_2$ & 4 & $100{,}915/18$ & 131 \\
+ & $H(x^\star)$ & $4{,}5$ & $12{,}965/1$ & 6 \\
+Exponencial, $(1,1)$ & $P_1$ & 4 & $282{,}182/1{,}125$ & 17 \\
+ & $P_2$ & 4 & $2291{,}413/18$ & 147 \\
+ & $H(x^\star)$ & $4{,}5$ & $270{,}505/1$ & 6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Na quadrática, $P=I$ reproduz o gradiente com retrocesso. Com $P=H$,
+o sistema da direção dá $d=-x$ e o primeiro passo leva diretamente à
+origem. Na exponencial, $P_1$ e $P_2$ têm $\kappaDois(P)=4$.
+As matrizes escalam os eixos em ordens diferentes. A
+Figura~\ref{fig:ingreme-quadratica} mostra a geometria para a função
+quadrática. Na Figura~\ref{fig:ingreme-exponencial}, os painéis
+transformados mostram curvas mais arredondadas com $P_1$ e mais
+alongadas com $P_2$. Essa diferença aparece nos números de condição
+transformados e nas contagens da Tabela~\ref{tab:matrizes}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth,height=0.40\textheight,keepaspectratio]{ingreme-quadratica.png}
+\caption{Descida mais íngreme na quadrática com $\gamma=10$. Os painéis
+superiores mostram o efeito de cada $P$ nas coordenadas transformadas.}
+\label{fig:ingreme-quadratica}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth,height=0.40\textheight,keepaspectratio]{ingreme-exponencial.png}
+\caption{Descida mais íngreme no exemplo exponencial. Os painéis
+inferiores mostram as trajetórias em $x$ e o erro por iteração.}
+\label{fig:ingreme-exponencial}
+\end{figure}

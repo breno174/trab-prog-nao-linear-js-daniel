@@ -9,6 +9,11 @@ O [registro do experimento](relatorio.md) reúne a formulação, os parâmetros 
 - [experimentos/](experimentos/) reúne um script por método, as funções do livro e a geração de figuras.
 - [resultados/](resultados/) reúne as figuras por método.
 - [laboratorio/](laboratorio/) reúne a interface local para testar parâmetros.
+- [overleaf/](overleaf/) contém o projeto LaTeX do artigo.
+
+## Artigo no Overleaf
+
+Importe [artigo-overleaf.zip](artigo-overleaf.zip) pelo menu **New Project → Upload Project**. O arquivo principal é [main.tex](overleaf/main.tex), com o campo de autoria no preâmbulo. O texto é organizado por seção em [overleaf/secoes/](overleaf/secoes/).
 
 ## Abrir o laboratório
 

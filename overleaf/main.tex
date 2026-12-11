@@ -1,0 +1,76 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\fi
+\usepackage[brazil]{babel}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,graphicx,float}
+\usepackage{listings,xcolor}
+\usepackage[hidelinks]{hyperref}
+
+% Em XeLaTeX e LuaLaTeX, habilita a substituição de ᵀ nas listagens.
+\ifPDFTeX\else
+  \makeatletter
+  \lst@AddToHook{SelectCharTable}{\catcode"1D40=\active\relax}
+  \makeatother
+\fi
+
+\newcommand{\autorartigo}{[Nome completo]}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\norma}[1]{\left\lVert #1\right\rVert_2}
+\newcommand{\kappaDois}{\kappa_2}
+\newcommand{\distanciaCusto}{f(x^{(k)})-f^\star}
+\graphicspath{{figuras/}}
+
+\lstdefinestyle{python}{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{blue!50!black},
+  commentstyle=\color{green!35!black},
+  stringstyle=\color{red!45!black},
+  numbers=left,
+  numberstyle=\tiny\color{black!60},
+  numbersep=6pt,
+  xleftmargin=1.5em,
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true,
+  showstringspaces=false,
+  aboveskip=0.5em,
+  belowskip=0.5em,
+  literate={á}{{\'a}}1 {â}{{\^a}}1 {ã}{{\~a}}1 {ç}{{\c{c}}}1
+           {é}{{\'e}}1 {ê}{{\^e}}1 {í}{{\'i}}1 {ó}{{\'o}}1
+           {õ}{{\~o}}1 {ú}{{\'u}}1 {Ó}{{\'O}}1
+           {·}{{$\cdot$}}1 {²}{{$^{2}$}}1 {ᵀ}{{$^{\mathsf{T}}$}}1,
+}
+
+\title{\textbf{Análise computacional de métodos de descida em problemas convexos}}
+\author{\autorartigo\\[3pt]
+PPGCC, Instituto Federal do Ceará (IFCE)\\
+Disciplina de Programação Não Linear}
+\date{Semestre 2026.2}
+
+\begin{document}
+\maketitle
+
+\input{secoes/00-resumo}
+\input{secoes/01-introducao}
+\input{secoes/02-problemas-e-protocolo}
+\input{secoes/03-gradiente-descendente}
+\input{secoes/04-descida-mais-ingreme}
+\input{secoes/05-newton}
+\input{secoes/06-problema-com-igualdades}
+\input{secoes/07-discussao-e-conclusao}
+
+\bibliographystyle{plain}
+\bibliography{referencias}
+
+\clearpage
+\input{secoes/08-codigo-fonte}
+\end{document}
