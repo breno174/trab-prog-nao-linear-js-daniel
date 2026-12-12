@@ -3,71 +3,184 @@
 O método procura a direção que reduz mais a aproximação linear do custo
 por unidade de distância medida pela norma
 $\norma{P^{1/2}d}$, com $P$ simétrica definida positiva. A direção
-sem normalização da Equação (9.25) de \cite[página 476]{boyd2004}
+sem normalização da Equação (9.25) de Boyd e Vandenberghe
+\citeyearpar[p.~476]{boyd2004}
 é obtida resolvendo $Pd=-\nabla f(x)$. Usamos o retrocesso da
 Equação~\eqref{eq:armijo}.
 
-Dentro de cada caso, mantivemos função, ponto inicial, regra de
-retrocesso e tolerância iguais para isolar o efeito de $P$. Para a
-quadrática, usamos a identidade, a própria Hessiana e
-$\diag(4,1)$. Para a exponencial, usamos
-$P_1=\diag(2,8)$ e $P_2=\diag(8,2)$, da página 481, além da
-Hessiana no ótimo conhecido como referência experimental.
+Em cada comparação, mantivemos a função, o ponto inicial e os
+parâmetros do retrocesso e da parada da Seção~\ref{sec:protocolo}.
+A matriz $P$ fica fixa durante cada execução. Para a quadrática,
+usamos $P=I$ como referência, pois a direção coincide com a do
+gradiente descendente. Com $P=H$, a matriz da norma incorpora a
+curvatura constante da função. A escolha $P=\diag(4,1)$ atribui
+peso 4 à primeira coordenada da direção. Assim, a componente do
+gradiente em $x_1$ é dividida por 4, o que atenua o avanço na
+direção em que a quadrática já é mais plana.
+
+Na exponencial, comparamos $P_1=\diag(2,8)$ e $P_2=\diag(8,2)$,
+propostas por Boyd e Vandenberghe \citeyearpar[p.~481]{boyd2004}.
+$P_1$ atenua mais a componente da direção em $x_2$, enquanto
+$P_2$ atenua mais a componente em $x_1$. Também usamos $P=H(x^\star)$
+como referência de uma matriz ajustada à curvatura no ótimo
+conhecido. Essa escolha usa informação disponível analiticamente
+nestes exemplos e permite avaliar o que acontece quando a norma
+está bem ajustada na região final do percurso.
 
 A mudança de coordenadas $\bar x=P^{1/2}x$ produz a Hessiana
-$\bar H=P^{-1/2}HP^{-1/2}$. Para uma matriz simétrica definida positiva,
-o número de condição em norma 2 é a razão entre o maior e o menor
-autovalor. Próximo de 1, essa razão indica curvaturas semelhantes.
-Comparamos tanto $\kappaDois(P)$ quanto $\kappaDois(\bar H)$.
+$\bar H=P^{-1/2}HP^{-1/2}$, em que $H$ é a Hessiana da função original.
+Para uma matriz simétrica definida positiva, o número de condição em
+norma 2, $\kappaDois$, é a razão entre o maior e o menor autovalor.
+Quando $\kappaDois(\bar H)$ está perto de 1, as curvaturas nas
+coordenadas transformadas são semelhantes. A
+Tabela~\ref{tab:matrizes} permite comparar tanto o condicionamento de
+$P$ quanto o da Hessiana transformada no início e no ótimo.
 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Efeito de $P$ no condicionamento e na contagem de iterações.
-A coluna da Hessiana transformada traz os valores no início e no ótimo.}
+\caption{Efeito da matriz $P$ na descida mais íngreme com retrocesso.
+Em negrito, o menor número de iterações de cada grupo.}
 \label{tab:matrizes}
-\begin{tabular}{@{}llrrr@{}}
+\begin{tabular*}{0.96\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
 \toprule
-Caso & $P$ & $\kappaDois(P)$ & $\kappaDois(\bar H)$ & Iterações \\
+& & & \multicolumn{2}{c}{Hessiana transformada $\kappaDois(\bar H)$} \\
+\cmidrule(l){4-5}
+Matriz da norma $P$ & Iterações & $\kappaDois(P)$ & No início & No ótimo \\
 \midrule
-Quadrática, $\gamma=10$ & $I$ & 1 & $10/10$ & 82 \\
- & $H$ & 10 & $1/1$ & 1 \\
- & $\diag(4,1)$ & 4 & $40/40$ & 319 \\
-Quadrática, $\gamma=50$ & $I$ & 1 & $50/50$ & 404 \\
- & $H$ & 50 & $1/1$ & 1 \\
- & $\diag(4,1)$ & 4 & $200/200$ & 1588 \\
-Exponencial, $(-1,1)$ & $P_1$ & 4 & $13{,}355/1{,}125$ & 20 \\
- & $P_2$ & 4 & $100{,}915/18$ & 131 \\
- & $H(x^\star)$ & $4{,}5$ & $12{,}965/1$ & 6 \\
-Exponencial, $(1,1)$ & $P_1$ & 4 & $282{,}182/1{,}125$ & 17 \\
- & $P_2$ & 4 & $2291{,}413/18$ & 147 \\
- & $H(x^\star)$ & $4{,}5$ & $270{,}505/1$ & 6 \\
+\multicolumn{5}{@{}l}{\textbf{Quadrática com $\gamma=10$}\quad Início em $(10,1)$} \\
+Identidade $I$ & 82 & 1 & 10 & 10 \\
+Hessiana $H$ & \textbf{1} & 10 & 1 & 1 \\
+Diagonal $\diag(4,1)$ & 319 & 4 & 40 & 40 \\
+\addlinespace
+\multicolumn{5}{@{}l}{\textbf{Quadrática com $\gamma=50$}\quad Início em $(10,1)$} \\
+Identidade $I$ & 404 & 1 & 50 & 50 \\
+Hessiana $H$ & \textbf{1} & 50 & 1 & 1 \\
+Diagonal $\diag(4,1)$ & 1588 & 4 & 200 & 200 \\
+\addlinespace
+\multicolumn{5}{@{}l}{\textbf{Exponencial}\quad Início em $(-1,1)$} \\
+$P_1=\diag(2,8)$ & 20 & 4 & $13{,}355$ & $1{,}125$ \\
+$P_2=\diag(8,2)$ & 131 & 4 & $100{,}915$ & 18 \\
+Hessiana no ótimo $H(x^\star)$ & \textbf{6} & $4{,}5$ & $12{,}965$ & 1 \\
+\addlinespace
+\multicolumn{5}{@{}l}{\textbf{Exponencial}\quad Início em $(1,1)$} \\
+$P_1=\diag(2,8)$ & 17 & 4 & $282{,}182$ & $1{,}125$ \\
+$P_2=\diag(8,2)$ & 147 & 4 & $2291{,}413$ & 18 \\
+Hessiana no ótimo $H(x^\star)$ & \textbf{6} & $4{,}5$ & $270{,}505$ & 1 \\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table}
 
-Na quadrática, $P=I$ reproduz o gradiente com retrocesso. Com $P=H$,
-o sistema da direção dá $d=-x$ e o primeiro passo leva diretamente à
-origem. Na exponencial, $P_1$ e $P_2$ têm $\kappaDois(P)=4$.
-As matrizes escalam os eixos em ordens diferentes. A
-Figura~\ref{fig:ingreme-quadratica} mostra a geometria para a função
-quadrática. Na Figura~\ref{fig:ingreme-exponencial}, os painéis
-transformados mostram curvas mais arredondadas com $P_1$ e mais
-alongadas com $P_2$. Essa diferença aparece nos números de condição
-transformados e nas contagens da Tabela~\ref{tab:matrizes}.
+Nas Figuras~\ref{fig:ingreme-quadratica} e
+\ref{fig:ingreme-exponencial}, os painéis superiores mostram os
+mesmos problemas vistos em coordenadas ajustadas a cada matriz
+$P$. O painel inferior esquerdo reúne as trajetórias nas
+coordenadas originais, em que os pontos inicial e ótimo são comuns
+aos três percursos. No painel inferior direito, a queda do erro
+mostra quanto cada escolha de $P$ faz avançar por atualização.
+
+Na quadrática, $P=H$ torna a Hessiana transformada igual à
+identidade, o que explica as curvas circulares no painel central
+superior da Figura~\ref{fig:ingreme-quadratica}. Nas coordenadas
+originais, o sistema dá $d=-x$ e o passo unitário leva à origem.
+Para $\gamma=50$, a Tabela~\ref{tab:matrizes} registra uma
+atualização com $P=H$, 404 com a identidade e 1588 com
+$P=\diag(4,1)$. Nesse último caso, a transformação eleva o
+condicionamento da Hessiana de 50 para 200.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\linewidth,height=0.40\textheight,keepaspectratio]{ingreme-quadratica.png}
 \caption{Descida mais íngreme na quadrática com $\gamma=10$. Os painéis
-superiores mostram o efeito de cada $P$ nas coordenadas transformadas.}
+superiores mostram o efeito de cada $P$ nas coordenadas transformadas.
+As trajetórias e o erro mostram o ponto inicial e os iterados aceitos.
+As tentativas rejeitadas pelo retrocesso foram omitidas.}
 \label{fig:ingreme-quadratica}
 \end{figure}
+
+Na exponencial, $P_1$ e $P_2$ têm $\kappaDois(P)=4$. Mesmo assim,
+o condicionamento da Hessiana transformada no ótimo é $1{,}125$
+com $P_1$ e 18 com $P_2$. Essa diferença aparece nas curvas mais
+arredondadas com $P_1$ e mais alongadas com $P_2$ na
+Figura~\ref{fig:ingreme-exponencial}. Partindo de $(-1,1)$, as
+duas execuções precisaram de 20 e 131 atualizações,
+respectivamente. O ajuste da norma à curvatura da função explica a
+diferença entre as duas matrizes com o mesmo número de condição.
+
+Com $P=H(x^\star)$, a Hessiana transformada só se torna a
+identidade no ótimo nesta comparação. A
+Tabela~\ref{tab:matrizes} mostra que, para o início em $(1,1)$,
+seu número de condição passa de $270{,}505$ no ponto inicial a 1
+no ótimo. Essa matriz fixa produziu seis atualizações nos dois
+inícios, o que fornece uma referência para avaliar as escolhas
+de $P_1$ e $P_2$.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\linewidth,height=0.40\textheight,keepaspectratio]{ingreme-exponencial.png}
 \caption{Descida mais íngreme no exemplo exponencial. Os painéis
-inferiores mostram as trajetórias em $x$ e o erro por iteração.}
+inferiores mostram as trajetórias em $x$ e o erro por iteração. As
+curvas usam o ponto inicial e os iterados aceitos. As tentativas
+rejeitadas pelo retrocesso foram omitidas.}
 \label{fig:ingreme-exponencial}
 \end{figure}
+
+\subsection{Comparação de quatro matrizes na exponencial}
+\label{sec:matrizes-adicionais}
+
+A norma quadrática admite qualquer matriz $P$ simétrica definida
+positiva, conforme a definição de Boyd e Vandenberghe
+\citeyearpar[p.~476]{boyd2004}. Aos exemplos do livro acrescentamos
+$P_3=\diag(2,10)$, que aumenta o peso na segunda coordenada em
+relação a $P_1$, e $P_4$, com elementos fora da diagonal. As duas
+matrizes são definidas positivas. Seus autovalores são, respectivamente,
+2 e 10 para $P_3$, e 2 e 8 para $P_4$. Em cada ponto inicial,
+mantivemos $t=1$ como primeira tentativa do retrocesso,
+$\alpha=0{,}1$, $\beta=0{,}7$ e tolerância de gradiente $10^{-6}$.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Quatro matrizes $P$ na função exponencial com retrocesso.
+$\kappaDois(\bar H^\star)$ mede o condicionamento da Hessiana
+transformada no ótimo. As duas últimas colunas contam as
+atualizações aceitas a partir de cada ponto inicial, com os
+menores valores em negrito.}
+\label{tab:matrizes-adicionais}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & & & \multicolumn{2}{c}{Iterações por ponto inicial} \\
+\cmidrule(lr){4-5}
+Matriz $P$ & $\kappaDois(P)$ & $\kappaDois(\bar H^\star)$
+  & $(-1,1)$ & $(1,1)$ \\
+\midrule
+$P_1=\diag(2,8)$  & 4 & $1{,}125$ & 20 & 17 \\
+$P_2=\diag(8,2)$  & 4 & 18        & 131 & 147 \\
+$P_3=\diag(2,10)$ & 5 & $1{,}111$ & \textbf{14} & \textbf{13} \\
+\addlinespace[2pt]
+$P_4=\left[\begin{smallmatrix}5&3\\3&5\end{smallmatrix}\right]$
+ & 4 & $8{,}384$ & 60 & 67 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O número de condição de $P$ depende da razão entre seus autovalores.
+A direção calculada por $Pd=-\nabla f(x)$ depende também dos
+autovetores, pois eles determinam em quais direções o gradiente é
+atenuado. $P_1$, $P_2$ e $P_4$ têm os mesmos autovalores, 2 e 8.
+$P_1$ dá o maior peso ao eixo $x_2$, $P_2$ dá o maior peso ao eixo
+$x_1$ e $P_4$ tem eixos girados em $45^\circ$. Essas orientações
+produzem condicionamentos distintos da Hessiana transformada.
+Na Tabela~\ref{tab:matrizes-adicionais}, $P_4$ resulta em 60 e 67
+iterações, entre as contagens obtidas com $P_1$ e $P_2$ nos
+respectivos pontos iniciais.
+
+No ótimo da exponencial, a curvatura em $x_2$ é $4{,}5$ vezes
+a curvatura em $x_1$. $P_3$ atribui peso relativo 5 a esse eixo
+e obtém $\kappaDois(\bar H^\star)\approx1{,}111$. Assim, mesmo
+com número de condição 5 para $P_3$, a Hessiana transformada
+fica mais próxima do condicionamento unitário que com $P_1$.
+$P_3$ teve a menor contagem entre as quatro escolhas, com 14
+e 13 atualizações. O condicionamento no ótimo descreve o ajuste
+local da norma, e a contagem mede o efeito desse ajuste ao longo
+da trajetória e das decisões da busca em reta.

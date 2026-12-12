@@ -1,9 +1,14 @@
 \section{Discussão}
 
+\subsection{Parte 1 — Métodos sem restrições}
+
 Para comparar métodos com critérios de parada distintos, contamos a
 primeira iteração que atingiu $\distanciaCusto\le10^{-8}$ na Parte 1.
 Na descida mais íngreme, a Tabela~\ref{tab:comparacao} usa $P=H$ para
-as quadráticas e $P=P_1$ para a exponencial.
+as quadráticas e $P=P_1$ para a exponencial. Para cada linha, os
+métodos partem do mesmo ponto e buscam a mesma precisão no custo,
+de modo que a contagem responde a uma pergunta comum sobre o
+progresso de cada execução.
 
 \begin{table}[htbp]
 \centering
@@ -25,24 +30,93 @@ Exponencial, $(1,1)$ & 13 & 23 & 10 & 7 \\
 
 Na quadrática, a Hessiana constante representa exatamente a curvatura.
 Por isso, usá-la em Newton ou como matriz da norma permite atingir o
-ótimo em um passo. Na exponencial, Newton atingiu o alvo em menos
-iterações entre as configurações da tabela. A comparação mede
-atualizações. A medição de tempo ou do total de avaliações requer
-considerar o trabalho interno da busca exata e o custo de avaliar e
-resolver sistemas com a Hessiana.
+ótimo em um passo. O gradiente descendente é mais sensível à escolha
+do passo. Com $\gamma=10$, as duas buscas atingem o alvo em
+aproximadamente o mesmo número de atualizações. Com $\gamma=50$, a
+busca exata chega ao alvo em 51 atualizações e o retrocesso precisa
+de 270. As trajetórias e os passos analisados na
+Seção~\ref{sec:gradiente} ajudam a explicar por que a diferença
+entre as buscas depende da geometria e do caminho percorrido.
 
-Na Parte 2, a construção $b=A\hat x$ viabilizou um início positivo e
-factível. O sistema linear de Newton preservou as igualdades, e a busca
-em reta preservou a positividade. O acordo entre os métodos primal e
-dual, junto com os resíduos finais, permitiu verificar a solução.
+Na exponencial, Newton atingiu o alvo em menos atualizações nas
+configurações da tabela. A descida mais íngreme com $P_1$ atingiu
+o alvo em 12 atualizações partindo de $(-1,1)$ e em 10 partindo
+de $(1,1)$, embora a Hessiana inicial transformada fosse mais
+mal condicionada no segundo caso. Essa comparação mostra que o
+condicionamento inicial descreve a curvatura em um ponto. O tempo
+de execução dependeria também das avaliações internas da busca
+em reta e do trabalho de montar e resolver sistemas com a Hessiana.
 
+\subsection{Parte 2 — Newton com igualdades}
+
+Na Seção~\ref{sec:parte-dois}, a evolução do custo deve ser lida
+junto com as restrições. A Figura~\ref{fig:igualdades} mostra que
+testar o passo unitário na primeira atualização levaria para fora
+do domínio positivo. Mesmo com o encurtamento para $0{,}49$,
+essa atualização respondeu pela maior parte da redução total do
+custo. O sistema de Newton manteve o iterado no conjunto definido
+por $Ax=b$, e o retrocesso ajustou o tamanho do passo na direção
+calculada.
+
+O resíduo de factibilidade registra o cumprimento das igualdades.
+O resíduo de estacionariedade mede o equilíbrio entre o gradiente
+e o termo $A^\top w$ das restrições. Um ponto pode satisfazer
+$Ax=b$ desde o início e ainda permitir uma direção que reduza o
+custo. Por isso, na Figura~\ref{fig:igualdades}, o resíduo de
+factibilidade permanece baixo desde o primeiro ponto, enquanto
+o de estacionariedade diminui ao longo do percurso. A menor
+coordenada final positiva confirma a outra condição de
+factibilidade do problema.
+
+A verificação pelo dual reforça a conclusão porque recupera um
+vetor primal a partir de um problema nos multiplicadores. Na
+Tabela~\ref{tab:igualdades}, a concordância aparece no custo
+e também no próprio vetor solução. A diferença de custo fica na
+escala do arredondamento, e a Tabela~\ref{tab:tolerancia-igualdades}
+mostra por que a comparação entre os vetores e o resíduo de
+estacionariedade ajuda a distinguir as tolerâncias testadas.
+As sete atualizações primais e as cinco duais envolvem sistemas
+de ordens 190 e 40, respectivamente. São medidas do número de
+avanços em cada formulação para a instância de semente 42.
+
+\clearpage
 \section{Conclusão}
 
-Os experimentos mostram como a regra de busca e a geometria da função
-determinam o avanço obtido em cada iteração. Para a descida mais
-íngreme, a comparação entre $P_1$ e $P_2$ revela o efeito da orientação
-da norma, que aparece no condicionamento da Hessiana transformada.
-Para Newton, a aproximação quadrática explica a solução em um passo
-nas quadráticas e a redução acentuada do erro nas últimas iterações da
-exponencial. No problema com igualdades, Newton com início factível
-reduziu o custo mantendo a factibilidade dentro da precisão numérica.
+Ao comparar as trajetórias na quadrática, entendemos melhor por que
+a mesma mudança de curvatura tem efeitos diferentes em cada método.
+Aumentar $\gamma$ de 10 para 50 tornou a função mais curva em $x_2$.
+Com o mesmo ponto inicial e a mesma tolerância, o gradiente com
+retrocesso passou de 82 para 404 atualizações, enquanto a busca
+exata passou de 83 para 75 (Tabela~\ref{tab:gradiente}). Nessa
+comparação, para entender como o custo diminuiu, foi preciso olhar
+tanto para a direção dada pelo gradiente quanto para a regra que
+escolheu a distância percorrida a cada passo.
+
+Na exponencial, a escolha de $P$ nos ajudou a interpretar a direção
+de descida. Três das matrizes tinham o mesmo número de condição,
+com diferentes orientações em relação à curvatura da função.
+Quando observamos a Hessiana transformada, entendemos por que
+$\diag(2,10)$ funcionou bem nos dois inícios. Ela equilibrou melhor
+as curvaturas perto do ótimo e atingiu a tolerância em 14 e 13
+iterações, as menores contagens entre as quatro escolhas da
+Tabela~\ref{tab:matrizes-adicionais}.
+
+O teste de Newton com $\beta$ mostrou como uma mudança na sequência
+de candidatos pode alterar o resultado. Na quadrática, os dois
+testes rejeitaram o passo inicial 2. Com $\beta=0{,}7$, o retrocesso
+aceitou $1{,}4$, e a execução precisou de 13 atualizações. Com
+$\beta=0{,}5$, o candidato seguinte foi exatamente o passo unitário,
+que já levou ao ótimo (Tabela~\ref{tab:newton-parametros}). Nesse
+caso, a diferença veio do tamanho do passo aceito para a mesma
+direção inicial.
+
+Na Parte 2, usar $x^{(0)}=\hat{x}$ deu ao método um ponto de partida
+positivo que satisfazia $Ax=b$. Acompanhamos as duas condições
+ao longo da execução. O sistema de Newton preservou as igualdades,
+e o retrocesso ajustou o passo para manter a positividade e reduzir
+o custo. Em sete atualizações, o custo passou de $-37{,}64$ para
+$-49{,}97$. A concordância com a solução dual e os resíduos finais
+pequenos (Tabela~\ref{tab:igualdades}) permitiram verificar a
+solução da instância estudada. Nesse problema, a queda do custo
+mostrou o progresso da busca, e os resíduos mostraram como o
+ponto final satisfazia as condições de otimalidade.

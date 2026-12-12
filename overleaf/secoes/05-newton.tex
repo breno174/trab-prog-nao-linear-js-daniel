@@ -7,21 +7,27 @@ Em Newton, o modelo de Taylor de segunda ordem em $x$ é
 \]
 O gradiente do modelo em relação a $d$ é $\nabla f(x)+H(x)d$.
 Igualá-lo a zero fornece a direção pelo sistema
-$H(x)d=-\nabla f(x)$ \cite[página 484]{boyd2004}. A Hessiana é
-avaliada a cada iterado. Na exponencial, isso muda a escala e a
-orientação da direção ao longo da trajetória.
+$H(x)d=-\nabla f(x)$, como em Boyd e Vandenberghe
+\citeyearpar[p.~484]{boyd2004}. Em cada atualização, avaliamos a
+Hessiana no iterado atual, resolvemos esse sistema e testamos o
+passo unitário antes de reduzir $t$ pelo retrocesso. Dessa forma,
+o modelo determina a direção e o teste de Armijo verifica a
+redução na função original.
 
-O Algoritmo 9.5 usa a estimativa $\lambda^2/2=-\nabla f(x)^\top d/2$
-como critério de parada \cite[página 487]{boyd2004}. Usamos tolerância
-$5\times10^{-9}$, equivalente à precisão do teste adotado no código
-oficial das figuras \cite{boydfiguras}. O passo é escolhido por
-retrocesso com os parâmetros da Seção~\ref{sec:protocolo}.
+O critério de parada usa a estimativa $\lambda^2/2=-\nabla f(x)^\top d/2$,
+conforme o Algoritmo 9.5 de Boyd e Vandenberghe
+\citeyearpar[p.~487]{boyd2004}. Adotamos a tolerância de
+$5\times10^{-9}$, que equivale
+ao limiar de $10^{-8}$ sobre $\lambda^2$ no script das figuras de
+Boyd e Vandenberghe \citeyearpar{boydfiguras}. O retrocesso usa os
+parâmetros da Seção~\ref{sec:protocolo}.
 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Resultados de Newton. Todos os passos propostos com $t=1$
-foram aceitos nesses casos.}
+\caption{Resultados de Newton. $H$ é a Hessiana e $\kappaDois(H)$
+é seu número de condição em norma 2, medido no iterado inicial e no
+final. Todos os passos propostos com $t=1$ foram aceitos nesses casos.}
 \label{tab:newton}
 \begin{tabular}{@{}lrrr@{}}
 \toprule
@@ -35,27 +41,154 @@ Exponencial, $(1,1)$ & 7 & $3{,}91\times10^{-11}$ & $668{,}75/4{,}50$ \\
 \end{tabular}
 \end{table}
 
-Na quadrática, o modelo coincide com a função e o passo unitário leva à
-origem. Na exponencial de referência, o erro passa de
-$5{,}62\times10^{-6}$ a $7{,}86\times10^{-12}$ na última atualização,
-comportamento compatível com convergência quadrática perto do ótimo.
-As elipses das Figuras~\ref{fig:newton-quadratica} e
-\ref{fig:newton-exponencial} representam a métrica local
-$v^\top H(x^{(k)})v\le1$ nos dois primeiros iterados, como na
-Figura 9.19 do livro.
+Na quadrática, $\nabla f(x)=Hx$, de modo que Newton obtém $d=-x$
+com $\gamma=10$ ou 50. O modelo de Taylor coincide com o custo
+na Figura~\ref{fig:newton-quadratica}. Em ambos os casos, o
+retrocesso aceita $t=1$ e o método chega à origem em uma atualização.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\linewidth,height=0.40\textheight,keepaspectratio]{newton-quadratica.png}
 \caption{Newton na quadrática com $\gamma=10$. O modelo de Taylor e o
-custo coincidem ao longo do primeiro passo.}
+custo coincidem ao longo do primeiro passo. A trajetória e o erro
+mostram o ponto inicial e os iterados aceitos.}
 \label{fig:newton-quadratica}
 \end{figure}
+
+Na exponencial, o modelo quadrático é reconstruído a cada iterado.
+As elipses da Figura~\ref{fig:newton-exponencial} mostram a métrica
+local $v^\top H(x^{(k)})v\le1$ nos dois primeiros iterados, como
+na Figura 9.19 do livro. No painel do primeiro passo, com início em
+$(-1,1)$, o modelo prevê custo de aproximadamente $4{,}71$ em
+$t=1$, e a função produz $3{,}73$. A redução efetiva satisfaz
+Armijo. O painel de passos mostra que $t=1$ também foi aceito nas
+atualizações seguintes. A Tabela~\ref{tab:newton} registra passos
+unitários para os dois inícios, com cinco atualizações para
+$(-1,1)$ e sete para $(1,1)$.
+
+No painel superior direito, o erro mede a diferença para o ótimo
+analítico, e o decremento é a quantidade usada pelo algoritmo
+para decidir a parada. Na execução de referência, o erro passa
+de $5{,}62\times10^{-6}$ a $7{,}86\times10^{-12}$ na última
+atualização. Essa redução é compatível com convergência
+quadrática perto do ótimo. O passo unitário foi aceito nesse
+percurso mesmo nos primeiros iterados, quando o modelo ainda
+apresentava diferença visível em relação à função.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\linewidth,height=0.40\textheight,keepaspectratio]{newton-exponencial.png}
 \caption{Newton na exponencial. Os painéis mostram a curvatura nos
-iterados iniciais, o decremento, o primeiro modelo e os passos aceitos.}
+iterados iniciais, o decremento, o primeiro modelo e os passos aceitos.
+A trajetória e o erro mostram o ponto inicial e os iterados aceitos.}
 \label{fig:newton-exponencial}
 \end{figure}
+
+\subsection{Efeito de beta na exponencial}
+\label{sec:newton-beta-exponencial}
+
+Na execução de referência da Figura~\ref{fig:newton-exponencial},
+o passo inicial 1 é aceito em todas as atualizações. Para avaliar
+o efeito de $\beta$ quando o retrocesso precisa encurtar o passo,
+fixamos o candidato inicial em 3 a cada atualização. Mantivemos
+a função exponencial da Seção~\ref{sec:protocolo}, o ponto inicial
+$(-1,1)$, $\alpha=0{,}1$ e a tolerância $5\times10^{-9}$ para
+$\lambda^2/2$.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Efeito de $\beta$ no método de Newton para a exponencial,
+com passo inicial 3. As rejeições são somadas em toda a execução.}
+\label{tab:newton-beta-exponencial}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+$\beta$ & Iterações aceitas & Tentativas rejeitadas \\
+\midrule
+$0{,}7$ & 14 & 27 \\
+$0{,}5$ & 14 & 14 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Na primeira atualização, $\beta=0{,}7$ levou aos candidatos 3,
+$2{,}1$ e $1{,}47$, com aceitação do terceiro. Com
+$\beta=0{,}5$, o retrocesso rejeitou 3 e aceitou $1{,}5$. As
+duas execuções atingiram a tolerância em 14 atualizações.
+A Tabela~\ref{tab:newton-beta-exponencial} mostra que a redução
+maior do passo a cada rejeição diminuiu o número de avaliações
+de candidatos rejeitados nesse caso.
+
+\subsection{Efeito dos parâmetros na quadrática}
+\label{sec:newton-parametros}
+
+Mantivemos $\gamma=50$ e $x^{(0)}=(10,1)$ para medir o efeito de cada
+parâmetro. A referência usa passo inicial $t_{\mathrm{inicial}}=1$,
+$\alpha=0{,}1$, $\beta=0{,}7$ e tolerância $\varepsilon=5\times10^{-9}$.
+A Tabela~\ref{tab:newton-parametros} registra as atualizações aceitas e
+as tentativas rejeitadas. Para comparar $\alpha$, $\beta$ e
+$\varepsilon$, mantivemos o passo inicial igual dentro de cada
+comparação.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Newton na quadrática com $\gamma=50$. $t_0$ é o passo
+aceito na primeira atualização. A coluna de rejeições soma as
+tentativas rejeitadas em toda a execução. O custo ótimo é zero.}
+\label{tab:newton-parametros}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$t_{\mathrm{inicial}}$ & $\alpha$ & $\beta$ & $\varepsilon$
+  & $t_0$ & Iterações & Rejeições & Custo final \\
+\midrule
+1 & $0{,}1$ & $0{,}7$ & $5\times10^{-9}$ & 1 & 1 & 0 & 0 \\
+$0{,}5$ & $0{,}1$ & $0{,}7$ & $5\times10^{-9}$ & $0{,}5$ & 17 & 0 & $4{,}366\times10^{-9}$ \\
+$1{,}5$ & $0{,}1$ & $0{,}7$ & $5\times10^{-9}$ & $1{,}5$ & 17 & 0 & $4{,}366\times10^{-9}$ \\
+80 & $0{,}1$ & $0{,}7$ & $5\times10^{-9}$ & $1{,}58186$ & 22 & 242 & $3{,}366\times10^{-9}$ \\
+2 & $0{,}1$ & $0{,}7$ & $5\times10^{-9}$ & $1{,}4$ & 13 & 13 & $3{,}378\times10^{-9}$ \\
+2 & $0{,}1$ & $0{,}5$ & $5\times10^{-9}$ & 1 & 1 & 1 & 0 \\
+$1{,}5$ & $0{,}4$ & $0{,}7$ & $5\times10^{-9}$ & $1{,}05$ & 4 & 4 & $2{,}930\times10^{-9}$ \\
+$0{,}5$ & $0{,}1$ & $0{,}7$ & $10^{-6}$ & $0{,}5$ & 14 & 0 & $2{,}794\times10^{-7}$ \\
+$0{,}5$ & $0{,}1$ & $0{,}7$ & $10^{-12}$ & $0{,}5$ & 24 & 0 & $2{,}665\times10^{-13}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A direção $d=-x$ dá $x^{(k+1)}=(1-t)x^{(k)}$. Mantendo
+$\alpha$, $\beta$ e $\varepsilon$ fixos, os passos $0{,}5$ e
+$1{,}5$ foram aceitos diretamente e exigiram 17 atualizações.
+Com $t=0{,}5$, o ponto fica à metade da distância ao ótimo, do
+mesmo lado. Com $t=1{,}5$, fica à mesma distância no lado
+oposto. Como o custo depende dos quadrados das coordenadas, os
+dois testes apresentam a mesma redução de custo a cada passo.
+Partir de 80 levou à aceitação de $t\approx1{,}58186$ após 11
+rejeições. Como a busca reinicia em 80 a cada atualização,
+as 22 iterações somaram 242 tentativas rejeitadas.
+
+Como $f(x+td)=(1-t)^2f(x)$ e $\nabla f(x)^\top d=-2f(x)$, em um
+ponto com custo positivo a condição de Armijo equivale a
+$0<t\le2(1-\alpha)$. Fixamos o passo inicial em 2 para observar
+o efeito de $\beta$. Com $\alpha=0{,}1$, o limite é $1{,}8$ e
+ambas as execuções rejeitam 2. O valor $\beta=0{,}7$ produz
+o candidato $1{,}4$ e leva a 13 atualizações. Com $\beta=0{,}5$,
+o próximo candidato é 1 e a primeira atualização já alcança
+o ótimo.
+
+Para observar o efeito de $\alpha$, fixamos o passo inicial em
+$1{,}5$ e $\beta$ em $0{,}7$. Aumentar $\alpha$ de $0{,}1$
+para $0{,}4$ reduz o limite de aceitação de $1{,}8$ para
+$1{,}2$. Nesse teste, a exigência maior rejeita $1{,}5$,
+aceita $1{,}05$ e reduz a contagem de 17 para 4 atualizações.
+O passo mais próximo de 1 explica a redução mais rápida
+nesta quadrática.
+
+Nos três testes de $\varepsilon$, o passo de $0{,}5$ foi aceito
+em todas as atualizações. As execuções percorrem a mesma
+sequência e param em pontos distintos. Como $\lambda^2/2=f(x)$
+nesta quadrática, reduzir $\varepsilon$ de $10^{-6}$ para
+$10^{-12}$ prolonga a execução de 14 para 24 atualizações e
+reduz o custo final de aproximadamente $2{,}79\times10^{-7}$
+para $2{,}66\times10^{-13}$. Nesse teste, a tolerância afeta
+o momento da parada, e $\alpha$ e $\beta$ governam a busca
+em reta.

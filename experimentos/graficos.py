@@ -14,7 +14,7 @@ matplotlib.use("Agg")
 from matplotlib import pyplot as plt
 
 
-ESTILOS = (("#0072b2", "o"), ("#b84c00", "s"), ("#008563", "^"))
+ESTILOS = (("#0072b2", "o"), ("#b84c00", "s"), ("#008563", "^"), ("#7b4aa3", "D"))
 
 
 def _desenhar_contornos(
@@ -129,10 +129,15 @@ def salvar_graficos_com_tentativas(
     resultados: list[tuple[str, Resultado]],
     destino: Path,
     legendas_tentativas: tuple[str, ...],
+    *,
+    apenas_ampliacoes: bool = False,
 ) -> None:
-    fig, ((percurso, erros), (percurso_zoom, erros_zoom)) = plt.subplots(
-        2, 2, figsize=(12, 8), layout="constrained",
+    linhas = 1 if apenas_ampliacoes else 2
+    fig, paineis = plt.subplots(
+        linhas, 2, squeeze=False, figsize=(12, 4.3 if apenas_ampliacoes else 8),
+        layout="constrained",
     )
+    percurso_zoom, erros_zoom = paineis[-1]
     x, y = _desenhar_contornos(percurso_zoom, experimento, resultados)
     percurso_zoom.set(xlim=(x[0], x[-1]), ylim=(y[0], y[-1]))
 
@@ -152,7 +157,7 @@ def salvar_graficos_com_tentativas(
         indices_tentativas = np.array([indice for indice, _ in tentativas])
         erros_tentativas = np.array([tentativa.valor - f_otimo for _, tentativa in tentativas])
 
-        for eixo in (percurso, percurso_zoom):
+        for eixo in paineis[:, 0]:
             if tentativas:
                 pontos = np.array([tentativa.ponto for _, tentativa in tentativas])
                 eixo.scatter(*pontos.T, marker="x", color=cor, s=17, alpha=0.55, label=legenda_tentativa)
@@ -162,7 +167,8 @@ def salvar_graficos_com_tentativas(
         erros_completos = np.concatenate((erros_aceitos, erros_tentativas))
         erro_nao_positivo |= bool(np.any(erros_completos <= 0))
         ordem = np.argsort(indices_completos)
-        for eixo, fim in ((erros, resultado.iteracoes), (erros_zoom, 3)):
+        limites = (3,) if apenas_ampliacoes else (resultado.iteracoes, 3)
+        for eixo, fim in zip(paineis[:, 1], limites, strict=True):
             trecho = ordem[indices_completos[ordem] <= fim]
             aceitos = indices <= fim
             sondados = indices_tentativas <= fim
@@ -176,14 +182,13 @@ def salvar_graficos_com_tentativas(
                 marker="x", color=cor, s=17, alpha=0.55,
             )
 
-    for eixo in (percurso, percurso_zoom):
+    for eixo in paineis[:, 0]:
         eixo.scatter(*experimento.x0, color="#253243", s=35, zorder=4, label="Início")
         eixo.scatter(*experimento.otimo, color="#253243", marker="*", s=90, zorder=4, label="Ótimo")
         eixo.set(xlabel=r"$x_1$", ylabel=r"$x_2$")
-    percurso.set_title("Percurso e tentativas no plano")
     percurso_zoom.set_title("Ampliação nas curvas de nível")
 
-    for eixo in (erros, erros_zoom):
+    for eixo in paineis[:, 1]:
         if erro_nao_positivo:
             eixo.set_yscale("symlog", linthresh=1e-15)
         else:
@@ -191,17 +196,22 @@ def salvar_graficos_com_tentativas(
             eixo.yaxis.set_major_locator(LogLocator(numticks=10))
         eixo.set(xlabel="Iteração (tentativas entre inteiros)", ylabel=r"$f(x) - f(x^\star)$")
         eixo.grid(True, which="major", alpha=0.25)
-    erros.set_title("Erro em todos os pontos avaliados")
     fim_zoom = min(3, max(resultado.iteracoes for _, resultado in resultados))
     if fim_zoom < 3:
-        erros.xaxis.set_major_locator(MaxNLocator(integer=True))
         erros_zoom.set_title(f"Ampliação até a iteração {fim_zoom}")
     else:
         erros_zoom.set_title("Ampliação das três primeiras iterações")
     erros_zoom.set_xticks(range(fim_zoom + 1))
 
-    simbolos, legendas = percurso.get_legend_handles_labels()
+    simbolos, legendas = paineis[0, 0].get_legend_handles_labels()
     fig.legend(simbolos, legendas, loc="outside lower center", ncols=3, frameon=False)
-    fig.suptitle(f"{experimento.titulo} · com tentativas")
-    fig.savefig(destino / f"{experimento.arquivo}-com-tentativas.png", dpi=170)
+    if not apenas_ampliacoes:
+        percurso, erros = paineis[0]
+        percurso.set_title("Percurso e tentativas no plano")
+        erros.set_title("Erro em todos os pontos avaliados")
+        if fim_zoom < 3:
+            erros.xaxis.set_major_locator(MaxNLocator(integer=True))
+        fig.suptitle(f"{experimento.titulo} · com tentativas")
+    sufixo = "passos-rejeitados" if apenas_ampliacoes else "com-tentativas"
+    fig.savefig(destino / f"{experimento.arquivo}-{sufixo}.png", dpi=170)
     plt.close(fig)

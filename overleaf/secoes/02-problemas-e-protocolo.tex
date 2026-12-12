@@ -3,7 +3,8 @@
 
 \subsection{Função quadrática}
 
-No exemplo da página 469 de \cite{boyd2004}, a função, o gradiente e a
+No exemplo de Boyd e Vandenberghe \citeyearpar[p.~469]{boyd2004},
+a função, o gradiente e a
 Hessiana são
 \begin{align*}
  f_{\mathrm{q}}(x_1,x_2)&=\tfrac12(x_1^2+\gamma x_2^2), \qquad \gamma>0,\\
@@ -12,13 +13,22 @@ Hessiana são
 \end{align*}
 As primeiras derivadas vêm da regra da potência. O gradiente é separado
 por coordenada, de modo que as derivadas mistas são nulas. O mínimo
-ocorre em $x^\star=(0,0)$ e vale $f^\star=0$. Usamos primeiro
-$\gamma=10$ e $x^{(0)}=(10,1)$, como na Figura 9.2 do livro. Em seguida
-aumentamos $\gamma$ para 50 com o mesmo início.
+ocorre em $x^\star=(0,0)$ e vale $f^\star=0$ para todo $\gamma>0$.
+
+A quadrática permite alterar a geometria do problema com um único
+parâmetro. A curvatura em $x_1$ permanece igual a 1, enquanto a
+curvatura em $x_2$ é $\gamma$. Quanto maior $\gamma$ nos casos
+testados, mais estreitas são as curvas de nível na direção de $x_2$.
+Usamos $\gamma=10$ e $x^{(0)}=(10,1)$, como na Figura 9.2 do livro.
+Mantivemos o ponto inicial ao aumentar $\gamma$ para 50 e ao reduzi-lo
+para 2 no teste complementar de gradiente com busca exata. A
+comparação mostra como a mudança de curvatura e do peso de $x_2$ afeta
+o percurso até o mesmo ótimo.
 
 \subsection{Função exponencial}
 
-A função da equação (9.20) de \cite{boyd2004} é
+Boyd e Vandenberghe \citeyearpar[p.~470]{boyd2004} definem a função
+exponencial na Equação (9.20) como
 \[
  f_{\mathrm{e}}(x_1,x_2)=
  \underbrace{e^{x_1+3x_2-0{,}1}}_{u}+
@@ -40,28 +50,107 @@ externos com pesos positivos cujos vetores geram $\R^2$. Para encontrar
 o mínimo, a segunda componente do gradiente dá $u=v$ e, portanto,
 $x_2=0$. A primeira dá $2e^{x_1}=e^{-x_1}$, de modo que
 $x^\star=(-\tfrac12\log 2,0)$ e $f^\star=2\sqrt{2}\,e^{-0{,}1}$.
-O ponto inicial $(-1,1)$ vem do código oficial das figuras
-\cite{boydfiguras}. A variação começa em $(1,1)$.
+O ponto inicial $(-1,1)$ vem do script das figuras de Boyd e Vandenberghe
+\citeyearpar{boydfiguras}. Na segunda execução, mudamos apenas a
+primeira coordenada do ponto inicial, de $-1$ para 1. A função e o ótimo
+permanecem os mesmos. Como a Hessiana varia com a posição, essa troca
+expõe o algoritmo a outra curvatura no início do percurso. A
+Tabela~\ref{tab:gradiente} registra o número de condição inicial nos
+dois pontos, que serve de referência para interpretar as trajetórias.
 
 \subsection{Retrocesso, parada e erro}
 
 Cada atualização tem a forma $x^{(k+1)}=x^{(k)}+t_kd_k$.
-O retrocesso começa com $t=1$ e aplica o teste de Armijo
+Nas execuções de referência, o retrocesso começa com $t=1$ a cada
+iteração e aplica o teste de Armijo
 \begin{equation}
  f(x+td)\le f(x)+\alpha t\nabla f(x)^\top d.
  \label{eq:armijo}
 \end{equation}
 Se o teste falha, a busca substitui $t$ por $\beta t$. O parâmetro
 $\alpha$ define a fração mínima da redução prevista pela aproximação
-linear, e $\beta$ controla o encolhimento do passo. Usamos
-$\alpha=0{,}1$ e $\beta=0{,}7$ para reproduzir o exemplo exponencial do
-livro e manter uma regra comum nos demais testes \cite[páginas 464, 470,
-481 e 492]{boyd2004}.
+linear. Aumentá-lo torna a aceitação mais exigente para um mesmo
+candidato. O fator $\beta$ decide qual passo será tentado na
+sequência. Com $\beta=0{,}7$, cada rejeição reduz o passo em 30\%.
+Usamos $\alpha=0{,}1$ e $\beta=0{,}7$ para reproduzir o exemplo
+exponencial de Boyd e Vandenberghe \citeyearpar[p.~470]{boyd2004}
+e manter uma regra comum nas comparações. Os testes de Newton da
+Seção~\ref{sec:newton-parametros} variam esses parâmetros de forma
+controlada.
 
-Para o gradiente e a descida mais íngreme, a parada usa
-$\norma{\nabla f(x)}\le10^{-6}$, o mesmo nível de estacionariedade nos
-dois métodos. Newton usa o decremento descrito na Seção~\ref{sec:newton}.
-O limite de 3000 atualizações protege as execuções sem restrições. Os
-gráficos de convergência usam $\distanciaCusto$, a diferença entre o
-custo do iterado e o menor valor da função. As execuções do quadro
-experimental usaram Python 3.11, NumPy e Matplotlib.
+Para comparar as buscas em reta no gradiente descendente, mantivemos a
+função, o início e as regras de direção e de parada.
+Na comparação entre matrizes $P$, também mantivemos os parâmetros do
+retrocesso. O gradiente descendente e a descida mais íngreme param
+quando $\norma{\nabla f(x)}\le10^{-6}$. Newton usa o decremento,
+descrito na Seção~\ref{sec:newton}. O limite de 3000 atualizações
+protege as execuções sem restrições. Como os critérios medem grandezas
+diferentes, a Tabela~\ref{tab:comparacao} também usa um alvo comum de
+erro de custo, $10^{-8}$, para comparar os métodos.
+
+Nos gráficos da Parte 1, o erro $\distanciaCusto$ mede quanto falta
+reduzir no valor da função. A posição no plano é mostrada no gráfico
+de trajetória. O índice $k$ conta atualizações aceitas, com $k=0$
+reservado ao início. Cada atualização pode envolver candidatos
+rejeitados pelo retrocesso ou sondagens da bisseção. Essas avaliações
+internas ficam fora das curvas dos iterados para que cada marca
+corresponda a uma atualização do método. Assim, a contagem de iterações
+mede o avanço da sequência, enquanto o número de tentativas descreve
+parte do trabalho necessário para escolher um passo. As execuções
+usaram Python 3.11, NumPy e Matplotlib.
+
+\subsection{Sensibilidade à tolerância de parada}
+\label{sec:tolerancia-gradiente}
+
+Para justificar a escolha de $10^{-6}$, repetimos os testes com três
+limiares para a norma do gradiente. Usamos a quadrática com
+$\gamma=50$ e início em $(10,1)$, e a exponencial com início em
+$(-1,1)$. Em cada linha da Tabela~\ref{tab:tolerancia-gradiente},
+mantivemos a busca, a matriz $P$ quando aplicável e os demais
+parâmetros. Como os dois ótimos são conhecidos, medimos também a
+distância do iterado final ao ótimo. Essa distância complementa a
+norma do gradiente, que é a grandeza usada para decidir a parada.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Sensibilidade ao limiar $\varepsilon$ em
+$\norma{\nabla f(x)}\le\varepsilon$. Cada par de colunas mostra o
+número de atualizações aceitas e a distância $D=\norma{x_{\rm final}-x^\star}$.
+O asterisco indica que a execução atingiu o limite de 3000
+atualizações antes de satisfazer o critério.}
+\label{tab:tolerancia-gradiente}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{$\varepsilon=10^{-4}$}
+ & \multicolumn{2}{c}{$\varepsilon=10^{-6}$}
+ & \multicolumn{2}{c}{$\varepsilon=10^{-8}$} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Método & Iter. & $D$ & Iter. & $D$ & Iter. & $D$ \\
+\midrule
+\multicolumn{7}{@{}l}{\textbf{Quadrática com $\gamma=50$}} \\
+Gradiente, busca exata & 53 & $8{,}86\times10^{-5}$ & 75 & $6{,}51\times10^{-7}$ & 95 & $7{,}47\times10^{-9}$ \\
+Gradiente, retrocesso & 290 & $5{,}93\times10^{-5}$ & 404 & $5{,}20\times10^{-7}$ & 523 & $3{,}69\times10^{-9}$ \\
+Mais íngreme, $P=\diag(4,1)$ & 1142 & $8{,}18\times10^{-5}$ & 1588 & $8{,}40\times10^{-7}$ & 2045 & $7{,}70\times10^{-9}$ \\
+\addlinespace
+\multicolumn{7}{@{}l}{\textbf{Exponencial com início em $(-1,1)$}} \\
+Gradiente, busca exata & 10 & $1{,}00\times10^{-5}$ & 14 & $1{,}02\times10^{-7}$ & 18 & $1{,}03\times10^{-9}$ \\
+Gradiente, retrocesso & 26 & $1{,}70\times10^{-5}$ & 36 & $1{,}44\times10^{-7}$ & $3000^\ast$ & $5{,}86\times10^{-9}$ \\
+Mais íngreme, $P_1=\diag(2,8)$ & 14 & $7{,}25\times10^{-6}$ & 20 & $5{,}23\times10^{-8}$ & 25 & $8{,}59\times10^{-10}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Com tolerância $10^{-6}$, as seis configurações satisfizeram a regra
+de parada e ficaram a menos de $10^{-6}$ do ótimo em norma 2.
+Na quadrática com busca exata, por exemplo, passar de $10^{-4}$ a
+$10^{-6}$ reduziu a distância final de $8{,}86\times10^{-5}$ a
+$6{,}51\times10^{-7}$, com 22 atualizações adicionais.
+
+O limiar $10^{-8}$ permitiu chegar mais perto do ótimo, mas elevou
+a contagem de 1588 para 2045 na quadrática com $P=\diag(4,1)$.
+Na exponencial com gradiente e retrocesso, a execução atingiu o
+limite com norma do gradiente de aproximadamente $6{,}75\times10^{-8}$,
+embora o custo final arredondasse para o valor ótimo em dupla
+precisão. Esses resultados justificam o uso de $10^{-6}$ como
+limiar comum entre os métodos de gradiente nas instâncias avaliadas.

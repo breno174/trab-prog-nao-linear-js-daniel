@@ -1,15 +1,39 @@
 \section{Introdução}
 
-Métodos de descida atualizam uma aproximação da solução em duas etapas.
-Primeiro selecionam uma direção usando informação local da função.
-Depois escolhem quanto avançar nessa direção. A geometria das curvas de
-nível influencia essa combinação. Curvaturas muito diferentes entre
-direções podem levar a trajetórias com oscilações e pouco avanço na
-direção mais plana \cite[seções 9.2 a 9.5]{boyd2004}.
+Este trabalho investiga como a curvatura da função de custo, a direção
+de descida e a escolha do passo afetam a convergência de métodos de
+otimização convexa. A cada iteração, esses métodos escolhem uma direção
+a partir das derivadas da função e determinam quanto avançar. Quando
+as curvaturas são muito diferentes entre as direções, a trajetória pode
+oscilar e fazer pouco progresso na direção mais plana, como discutem
+Boyd e Vandenberghe \citeyearpar[seções 9.2--9.5]{boyd2004}.
 
-A primeira parte do trabalho avalia esses efeitos em uma quadrática e
-em uma exponencial, seguindo os exemplos indicados no
-enunciado \cite{santos2026}. A segunda parte aplica Newton a uma função
-de entropia com restrições de igualdade e verifica a solução por uma
-formulação dual. A avaliação usa trajetórias, erros por iteração e, no
-problema restrito, resíduos das condições de otimalidade.
+Na primeira parte, minimizamos duas funções de duas variáveis sem
+restrições, conforme o enunciado da disciplina \citep{enunciado2026}.
+A quadrática permite variar o parâmetro $\gamma$, que controla a curvatura na
+segunda coordenada, mantendo conhecido o ponto ótimo. Na função
+exponencial, a Hessiana varia ao longo da trajetória. Os dois casos
+permitem observar como os métodos reagem a diferentes curvaturas e
+pontos iniciais.
+
+No gradiente descendente, comparamos a busca exata ao longo da direção
+de descida com o retrocesso, que reduz o passo até obter diminuição
+suficiente do custo. Na descida mais íngreme, variamos a matriz $P$ da
+norma quadrática para examinar como ela altera a direção e o
+condicionamento. O método de Newton usa a Hessiana para construir
+uma aproximação quadrática local. Na quadrática, também variamos o
+passo inicial, os parâmetros de retrocesso e a tolerância para
+verificar seus efeitos sobre o passo aceito, as rejeições e a parada.
+Reproduzimos os casos de referência do livro antes de testar as
+variações. A análise usa as trajetórias nas curvas de nível, a
+diferença entre o custo e o valor ótimo por iteração e, na comparação
+entre métodos, a quantidade de atualizações até atingir um alvo comum
+de erro.
+
+Na segunda parte, minimizamos $\sum_i x_i\log x_i$ para 150 variáveis
+positivas sujeitas a 40 igualdades lineares $Ax=b$. Geramos uma matriz
+$A$ de posto completo e construímos $b$ a partir de um vetor positivo
+para obter um início factível. A direção de Newton preserva as
+igualdades, e a busca em reta mantém os iterados no domínio positivo.
+Verificamos a solução comparando-a com a obtida pelo problema dual e
+medindo os resíduos de factibilidade e de estacionariedade.

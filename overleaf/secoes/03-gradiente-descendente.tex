@@ -1,11 +1,11 @@
 \section{Gradiente descendente}
 \label{sec:gradiente}
 
-O Algoritmo 9.3 de \cite[página 466]{boyd2004} separa a escolha da
-direção da escolha do passo. Em cada iterado, calculamos
-$d=-\nabla f(x)$ para apontar no sentido de maior redução local na norma
-euclidiana. Em seguida, escolhemos $t$ e atualizamos $x$. Comparamos
-duas regras para escolher $t$.
+Aplicamos o Algoritmo 9.3 de Boyd e Vandenberghe
+\citeyearpar[p.~466]{boyd2004} com a direção $d=-\nabla f(x)$.
+Em cada problema, as duas execuções partem do mesmo ponto e usam a
+mesma tolerância de gradiente. A regra de busca em reta é a variável
+da comparação.
 
 \begin{itemize}
  \item \textbf{Busca exata.} Escolhe o menor custo ao longo da direção
@@ -14,18 +14,18 @@ duas regras para escolher $t$.
  delimitamos a raiz da derivada direcional e aplicamos bisseção. A
  tolerância $10^{-12}\max(1,t)$ para a largura do intervalo mantém
  a busca interna precisa em relação ao critério externo.
- \item \textbf{Retrocesso.} Aplica a Equação~\eqref{eq:armijo}. Na
- primeira iteração da quadrática, $t=0{,}343$ reduz o custo de 55 para
- 51,11, uma redução insuficiente para Armijo. O teste aceita
- $t=0{,}2401$ e o custo cai para 38,69. A busca exata, na mesma direção
- inicial, escolhe $t\approx0{,}1818$ e chega ao custo 36,82.
+ \item \textbf{Retrocesso.} Começa em $t=1$ a cada iteração e
+ aceita o primeiro candidato que satisfaz a Equação~\eqref{eq:armijo}.
+ Usamos $\alpha=0{,}1$ e $\beta=0{,}7$ nos dois problemas para aplicar
+ a mesma regra de redução do passo.
 \end{itemize}
 
 \begin{table}[htbp]
 \centering
 \small
 \caption{Gradiente descendente. O número de iterações segue a tolerância
-de estacionariedade da Seção~\ref{sec:protocolo}.}
+da Seção~\ref{sec:protocolo}. $H(x^{(0)})$ é a Hessiana no ponto
+inicial e $\kappaDois$ é o número de condição em norma 2.}
 \label{tab:gradiente}
 \begin{tabular}{@{}lrrr@{}}
 \toprule
@@ -39,44 +39,160 @@ Exponencial, $x^{(0)}=(1,1)$ & $668{,}75$ & 21 & 36 \\
 \end{tabular}
 \end{table}
 
-Na quadrática de referência (Figura~\ref{fig:gradiente-quadratica}),
-a busca exata reproduziu os iterados e
-custos analíticos da página 469 dentro de tolerância relativa de
-$10^{-12}$. Aumentar $\gamma$ estreitou as curvas de nível na direção
-$x_2$ e mudou a direção inicial do gradiente. Com isso, o retrocesso
-passou de 82 a 404 iterações. A contagem da busca exata caiu de 83 para
-75 nesse percurso. O condicionamento indica a disparidade de curvaturas,
-enquanto a trajetória também depende da direção inicial e dos passos
-aceitos.
+Na quadrática com $\gamma=10$, o custo inicial é 55 e a primeira
+direção é $(-10,-10)$ para as duas buscas. No retrocesso, o candidato
+$t=0{,}343$ reduz o custo para $51{,}11$. Para esse passo, o lado
+direito da Equação~\eqref{eq:armijo} vale $48{,}14$. A redução é
+insuficiente, então o retrocesso testa $t=0{,}2401$ e aceita o custo
+$38{,}69$. Na mesma direção, a busca exata escolhe $t\approx0{,}1818$
+e obtém $36{,}82$. O primeiro ponto aceito difere entre as buscas, de
+modo que os gradientes das iterações seguintes também podem diferir.
 
-Em um teste complementar com busca exata, mantivemos $x^{(0)}=(10,1)$
-e a tolerância $10^{-6}$ e usamos $\gamma=2$. A busca convergiu em
-9 iterações. O custo inicial passou de 55, para $\gamma=10$, a 51,
-para $\gamma=2$, pois mudamos o peso de $x_2^2$ na função. O ótimo
-permaneceu em $(0,0)$. Com $\gamma=2$, as curvaturas são mais próximas
-entre si e as curvas de nível são menos alongadas. Na primeira iteração,
-o custo ficou em aproximadamente $0{,}926$, ante $36{,}82$ na função
-de referência. A redução na contagem de iterações descreve o efeito
-de mudar a função sobre a convergência do mesmo método.
-
-Na exponencial, a Figura~\ref{fig:gradiente-exponencial} mostra que a
-busca exata usou menos atualizações no caso de referência. Isso também
-ocorreu no outro ponto inicial, de acordo com a tendência descrita na
-página 470. O custo por atualização depende da busca aplicada. A bisseção faz
-várias avaliações do gradiente para encontrar um único passo.
+A Figura~\ref{fig:gradiente-quadratica} mostra como as duas trajetórias
+oscilam em $x_2$ enquanto avançam em $x_1$. Embora a busca exata tenha
+obtido menor custo no primeiro passo, os dois percursos chegam à
+tolerância da Tabela~\ref{tab:gradiente} com contagens próximas
+(83 e 82 atualizações). Os iterados e os custos da busca exata
+reproduziram as expressões da página 469 do livro com tolerância
+relativa de $10^{-12}$.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\linewidth]{gradiente-quadratica.png}
-\caption{Quadrática com $\gamma=10$. À esquerda, curvas de nível e
-trajetórias. À direita, erro de custo por iteração.}
+\caption{Quadrática com $\gamma=10$. A trajetória (esquerda) e o erro
+de custo (direita) mostram o ponto inicial e os iterados aceitos após
+redução do custo. As tentativas rejeitadas pelo retrocesso foram
+omitidas para facilitar a leitura.}
 \label{fig:gradiente-quadratica}
 \end{figure}
+
+\subsection{Tentativas rejeitadas na quadrática com gama 10}
+\label{sec:gradiente-rejeicoes}
+
+A Figura~\ref{fig:gradiente-rejeicoes} amplia o percurso da
+Figura~\ref{fig:gradiente-quadratica} e marca com cruzes os
+candidatos rejeitados no retrocesso. À direita, os inteiros no
+eixo horizontal indicam os iterados aceitos. As posições
+fracionárias mostram a ordem das tentativas em cada busca.
+Os picos da linha clara correspondem a avaliações feitas enquanto
+o método ainda está no mesmo iterado.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{quadratica-gama10-passos-rejeitados.png}
+\caption{Tentativas do retrocesso na quadrática com $\gamma=10$.
+À esquerda, as cruzes indicam os candidatos rejeitados dentro
+do recorte das curvas de nível. À direita, as cruzes mostram
+o custo dos candidatos nas três primeiras atualizações. As
+linhas azul e laranja escura ligam os iterados aceitos.}
+\label{fig:gradiente-rejeicoes}
+\end{figure}
+
+Na primeira busca, $t=1$ leva ao candidato $(0,-9)$, com custo
+405. Esse ponto fica fora do recorte à esquerda e aparece
+como a primeira cruz no gráfico da direita. O retrocesso
+reduz o passo sucessivamente. Com $t=0{,}343$, o custo já cai
+abaixo do valor inicial de 55, mas a queda ainda é menor do
+que a exigida por Armijo. A atualização ocorre quando
+$t=0{,}2401$ satisfaz o teste. A busca exata da quadrática
+calcula o passo diretamente pela fórmula, por isso aparece
+apenas com os iterados aceitos.
+
+\subsection{Comparação das buscas na exponencial}
+
+Na exponencial, a Figura~\ref{fig:gradiente-exponencial} acompanha
+as duas buscas a partir de $(-1,1)$. O erro de custo parte de
+aproximadamente $6{,}60$. Logo após a primeira atualização, vale
+$0{,}99$ na busca exata e $2{,}60$ no retrocesso. No painel de
+convergência, essa diferença aparece antes mesmo de a busca exata
+atingir a tolerância em 14 iterações, ante 36 no retrocesso.
+
+Ao partir de $(1,1)$, o condicionamento inicial passa de
+$29{,}66$ para $668{,}75$ e o erro inicial aumenta para
+aproximadamente $47{,}30$. A busca exata chega à tolerância em
+21 iterações e o retrocesso continua com 36, como mostra a
+Tabela~\ref{tab:gradiente}. A mudança de início altera a curvatura
+encontrada e o erro a reduzir. Cada atualização da busca exata
+delimita uma raiz e avalia o gradiente em várias sondagens da
+bisseção. A vantagem observada na contagem de atualizações deve
+ser interpretada junto com esse trabalho interno.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\linewidth]{gradiente-exponencial.png}
-\caption{Gradiente descendente no exemplo exponencial do livro.
-Cada curva representa uma regra de busca em reta.}
+\caption{Gradiente descendente na exponencial, com uma curva por regra
+de busca em reta. A trajetória e o erro mostram o ponto inicial e os
+iterados aceitos após redução do custo. As sondagens da bisseção e
+as tentativas rejeitadas no retrocesso foram omitidas para facilitar
+a leitura.}
 \label{fig:gradiente-exponencial}
 \end{figure}
+
+\subsection{Busca exata na quadrática para três valores de gama}
+
+Mantivemos o ponto inicial $x^{(0)}=(10,1)$ e a tolerância
+$\norma{\nabla f(x)}\le 10^{-6}$. A Tabela~\ref{tab:gradiente-gamas}
+compara o caso do livro ($\gamma=10$) com $\gamma=2$ e $\gamma=50$.
+Nos três casos, o ótimo é $x^\star=(0,0)$ e o custo mínimo é zero.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Busca exata na quadrática. A redução é medida do custo inicial
+ao do primeiro iterado. A penúltima coluna usa a mesma meta de erro de
+custo para os três casos, e a última usa o critério de parada do método.}
+\label{tab:gradiente-gamas}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$\gamma$ & $f(x^{(0)})$ & $t_0$ & $f(x^{(1)})$ & Redução
+& \shortstack{Iterações até erro\\$\le 10^{-8}$}
+& \shortstack{Iterações\\até a parada} \\
+\midrule
+2  & 51 & $0{,}96296$ & $0{,}92593$  & $98{,}18\%$ & 6  & 9  \\
+10 & 55 & $0{,}18182$ & $36{,}81818$ & $33{,}06\%$ & 56 & 83 \\
+50 & 75 & $0{,}02078$ & $47{,}98161$ & $36{,}02\%$ & 51 & 75 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{quadratica-busca-exata-gamas-2-10-50.png}
+\caption{Trajetórias com os mesmos limites dos eixos e níveis de custo.
+O círculo vazado marca o primeiro passo aceito. As trajetórias e o erro
+$f(x^{(k)})-f^\star$ em escala logarítmica mostram o ponto inicial e os
+iterados aceitos.}
+\label{fig:gradiente-gamas}
+\end{figure}
+
+No início, o termo $x_1^2/2$ contribui com 50 unidades de custo para
+todos os valores de $\gamma$. A direção inicial $(-10,-\gamma)$
+fica mais próxima de $(-10,-1)$, que aponta para o ótimo, quando
+$\gamma=2$. A busca exata leva $x_1$ de 10 a aproximadamente
+$0{,}37$ no primeiro passo, reduzindo sua contribuição de 50 para
+$0{,}069$. Com $\gamma=10$ e $\gamma=50$, o primeiro passo avança
+mais na direção de $x_2$ e deixa $x_1$ em $8{,}18$ e $9{,}79$,
+respectivamente. Os círculos vazados na
+Figura~\ref{fig:gradiente-gamas} localizam esses três primeiros
+iterados.
+
+Com $\gamma=50$, a busca exata aceita um primeiro passo curto que
+deixa $x_2$ perto de zero. Na atualização seguinte, o passo é maior
+e leva $x_1$ de $9{,}79$ a $6{,}40$. A partir daí, o percurso
+alterna passos curtos e longos. A redução por iteração foi de
+aproximadamente 36\% nesse percurso, ante 33\% para $\gamma=10$.
+Essa diferença explica o declive um pouco maior da curva de
+$\gamma=50$ e a chegada ao erro $10^{-8}$ em 51 iterações, diante
+de 56 para $\gamma=10$. Até a parada, as contagens são 75 e 83.
+O condicionamento caracteriza a diferença entre as curvaturas,
+enquanto a taxa observada também depende do percurso a partir
+de $(10,1)$.
+
+O retrocesso reage de outra forma ao aumento de $\gamma$ de 10 para
+50. Para $\gamma=50$, o primeiro passo aceito deixa $x_2$ em cerca
+de $-0{,}41$, e o segundo ainda deixa $x_1$ em $9{,}33$. Nesse
+caso, a sequência definida por Armijo precisou de 404 atualizações,
+ante 82 com $\gamma=10$. Como o custo inicial muda com $\gamma$,
+as colunas de redução relativa e de iterações até um erro comum da
+Tabela~\ref{tab:gradiente-gamas} ajudam a interpretar as diferenças
+entre as funções.

@@ -1,24 +1,45 @@
-\appendix
-
-\newcommand{\anexarcodigo}[2]{%
-  \subsection{#1}%
-  \lstinputlisting[style=python]{anexos/#2}%
-}
-
 \section{Implementação dos métodos}
-\label{ap:metodos}
+\label{sec:implementacao}
 
-Os módulos listados a seguir também estão disponíveis em texto no
-diretório \texttt{anexos/} do projeto LaTeX.
+As listagens apresentam as funções completas dos quatro algoritmos e
+da rotina compartilhada de minimização. Os números à esquerda
+correspondem às linhas dos arquivos-fonte em \texttt{anexos/}.
 
-\anexarcodigo{Rotinas compartilhadas de descida e busca em reta}{metodos/_descida.py}
-\anexarcodigo{Gradiente descendente}{metodos/gradiente_descendente.py}
-\anexarcodigo{Descida mais íngreme}{metodos/descida_mais_ingreme.py}
-\anexarcodigo{Newton sem restrições}{metodos/newton.py}
-\anexarcodigo{Newton com igualdades}{metodos/newton_com_igualdades.py}
+\subsection{Gradiente descendente}
 
-\section{Reprodução dos experimentos}
-\label{ap:experimentos}
+O método informa à rotina comum que a direção é $-g$. Na quadrática,
+o passo exato é calculado diretamente.
+\lstinputlisting[style=python]{anexos/metodos/gradiente_descendente.py}
+\lstinputlisting[style=python,firstline=35,lastline=36,firstnumber=35]{anexos/experimentos/problemas.py}
+
+\subsection{Busca em reta e atualização}
+
+A função \texttt{minimizar\_por\_descida} avalia o critério de parada,
+seleciona a busca em reta e atualiza o ponto. As funções auxiliares
+implementam a bisseção para a busca exata e o teste de Armijo para o
+retrocesso.
+\lstinputlisting[style=python]{anexos/metodos/_descida.py}
+
+\subsection{Descida mais íngreme}
+
+A direção é obtida resolvendo $Pd=-g$.
+\lstinputlisting[style=python]{anexos/metodos/descida_mais_ingreme.py}
+
+\subsection{Newton sem restrições}
+
+O método avalia a Hessiana, resolve $H(x)d=-g$ e passa o decremento
+à rotina de parada.
+\lstinputlisting[style=python]{anexos/metodos/newton.py}
+
+\subsection{Newton com igualdades}
+
+O sistema em blocos fornece a direção factível e o multiplicador.
+O decremento é calculado a partir da direção e da Hessiana.
+\lstinputlisting[style=python]{anexos/metodos/newton_com_igualdades.py}
+
+\begin{samepage}
+\subsection{Reprodução dos experimentos}
+\label{sec:reproducao}
 
 Com as dependências de \texttt{anexos/requirements.txt} instaladas,
 execute os módulos abaixo a partir do diretório \texttt{anexos/}.
@@ -28,13 +49,32 @@ das duas soluções da Parte 2.
 \begin{verbatim}
 python -m experimentos.gradiente_descendente
 python -m experimentos.descida_mais_ingreme
+python -m experimentos.descida_mais_ingreme --matrizes-adicionais
 python -m experimentos.newton
+python -m experimentos.newton_parametros
 python -m experimentos.newton_com_igualdades
+python -m experimentos.criterios_de_parada
 \end{verbatim}
 
-\anexarcodigo{Funções e configurações da Parte 1}{experimentos/problemas.py}
-\anexarcodigo{Geração de gráficos}{experimentos/graficos.py}
-\anexarcodigo{Experimento de gradiente descendente}{experimentos/gradiente_descendente.py}
-\anexarcodigo{Experimento de descida mais íngreme}{experimentos/descida_mais_ingreme.py}
-\anexarcodigo{Experimento de Newton sem restrições}{experimentos/newton.py}
-\anexarcodigo{Experimento de Newton com igualdades}{experimentos/newton_com_igualdades.py}
+Usamos um laboratório interativo no navegador para facilitar os
+testes de parâmetros e comparar trajetórias e erros de convergência.
+Um exemplo da interface aparece na Figura~\ref{fig:laboratorio}.
+Para iniciá-lo, execute o comando abaixo na raiz do repositório,
+com as dependências instaladas.
+
+\begin{verbatim}
+python -m laboratorio
+\end{verbatim}
+
+A interface fica disponível em \url{http://127.0.0.1:8765/}.
+\end{samepage}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{laboratorio.png}
+\caption{Interface do laboratório de otimização durante um teste
+do método de Newton na função quadrática.}
+\label{fig:laboratorio}
+\end{figure}
+
+\clearpage

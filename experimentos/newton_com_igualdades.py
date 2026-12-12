@@ -65,18 +65,22 @@ def desenhar_secao(eixo, pontos: Vetor, f_final: float) -> None:
         np.linspace(a, b, 220) for a, b in zip(inferior - margem, superior + margem)
     ])
     amostras = selecionados[-1, :, None] + base @ np.array([u.ravel(), v.ravel()])
-    positivas = np.all(amostras > 0, axis=0)
+    menor_coordenada = amostras.min(axis=0)
+    positivas = menor_coordenada > 0
     secao = np.full(u.size, np.nan)
     x_validos = amostras[:, positivas]
     secao[positivas] = np.sum(x_validos * np.log(x_validos), axis=0)
     niveis = f_final + (entropia_negativa(pontos[0]) - f_final) * np.array(
         [0.025, 0.075, 0.2, 0.4, 0.7, 1.0]
     )
-    eixo.set_facecolor("#f1f3f5")
-    eixo.contourf(u, v, secao.reshape(u.shape), levels=[np.nanmin(secao), np.nanmax(secao)],
-                  colors=["white"])
     eixo.contour(u, v, secao.reshape(u.shape), levels=niveis, colors="#8295aa",
                  linestyles="solid")
+    if menor_coordenada.min() <= 0:
+        cor_limite = "#59636e"
+        eixo.contour(u, v, menor_coordenada.reshape(u.shape), levels=[0],
+                     colors=cor_limite, linestyles="dashed", linewidths=1.0)
+        eixo.plot([], [], color=cor_limite, linestyle="--", linewidth=1.0,
+                  label="Limite do domínio")
     for xy, marcador, rotulo, cor in zip(
         coordenadas, ("o", "s", "*"), ("Início", "Primeiro iterado", "Iterado final"),
         ("#0072b2", "#b84c00", "#253243"),

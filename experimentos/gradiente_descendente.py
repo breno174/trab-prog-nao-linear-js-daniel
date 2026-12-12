@@ -35,6 +35,12 @@ def main() -> None:
             experimento, resultados, destino,
             ("Sondagem da busca exata", "Retrocesso rejeitado"),
         )
+        if experimento.arquivo == "quadratica-gama10":
+            salvar_graficos_com_tentativas(
+                experimento, resultados, destino,
+                ("Sondagem da busca exata", "Retrocesso rejeitado"),
+                apenas_ampliacoes=True,
+            )
 
 
 if __name__ == "__main__":

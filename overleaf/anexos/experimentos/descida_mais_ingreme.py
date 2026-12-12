@@ -1,5 +1,6 @@
 """Compara normas quadráticas nos problemas da Parte 1."""
 
+from argparse import ArgumentParser
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -103,7 +104,7 @@ def salvar_comparacao(
 def comparar_matrizes(
     experimento: Experimento,
     matrizes: tuple[tuple[str, Vetor], ...],
-    destino: Path,
+    destino: Path | None = None,
 ) -> None:
     H_inicial = experimento.hessiana(experimento.x0)
     H_otimo = experimento.hessiana(experimento.otimo)
@@ -132,11 +133,26 @@ def comparar_matrizes(
             f" | cond(H transformada) início/ótimo: {cond_inicial:.3f} / {cond_otimo:.3f}"
         )
 
-    for com_tentativas in (False, True):
-        salvar_comparacao(experimento, variacoes, destino, com_tentativas=com_tentativas)
+    if destino is not None:
+        for com_tentativas in (False, True):
+            salvar_comparacao(experimento, variacoes, destino, com_tentativas=com_tentativas)
 
 
-def main() -> None:
+def main(*, matrizes_adicionais: bool = False) -> None:
+    matrizes_livro = (
+        ("P1 (2, 8)", np.diag([2.0, 8.0])),
+        ("P2 (8, 2)", np.diag([8.0, 2.0])),
+    )
+    if matrizes_adicionais:
+        matrizes = (
+            *matrizes_livro,
+            ("P3 (2, 10)", np.diag([2.0, 10.0])),
+            ("P4 não diagonal", np.array([[5.0, 3.0], [3.0, 5.0]])),
+        )
+        for experimento in exemplos_exponenciais():
+            comparar_matrizes(experimento, matrizes)
+        return
+
     destino = Path(__file__).resolve().parents[1] / "resultados" / "descida-mais-ingreme"
     destino.mkdir(parents=True, exist_ok=True)
     for experimento in exemplos_quadraticos():
@@ -149,12 +165,16 @@ def main() -> None:
 
     for experimento in exemplos_exponenciais():
         matrizes = (
-            ("P1 (2, 8)", np.diag([2.0, 8.0])),
-            ("P2 (8, 2)", np.diag([8.0, 2.0])),
+            *matrizes_livro,
             ("H no ótimo", experimento.hessiana(experimento.otimo)),
         )
         comparar_matrizes(experimento, matrizes, destino)
 
 
 if __name__ == "__main__":
-    main()
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--matrizes-adicionais", action="store_true",
+        help="compara quatro matrizes nos dois inícios do exemplo exponencial",
+    )
+    main(matrizes_adicionais=parser.parse_args().matrizes_adicionais)

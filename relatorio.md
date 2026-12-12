@@ -89,6 +89,26 @@ Ao aumentar $\gamma$ de 10 para 50, o retrocesso passou de 82 para 404 iteraçõ
 
 Na exponencial, a busca exata exigiu menos iterações nos dois pontos iniciais. Com o ponto alternativo, a Hessiana começou mais mal condicionada e a busca exata exigiu sete iterações adicionais. Ambos os trajetos chegam à região do ótimo, onde $\kappa_2(H(x^\star))=4{,}5$. A comparação é por número de iterações. Na exponencial, uma iteração da busca exata inclui várias avaliações do gradiente para delimitar a raiz e fazer a bisseção.
 
+#### Quadrática com busca exata para três valores de gama
+
+Partimos de $x^{(0)}=(10,1)$ e mantivemos a busca em reta exata e a tolerância $\|\nabla f(x)\|_2\le10^{-6}$. O caso $\gamma=10$ reproduz a página 469 do livro. Os casos $\gamma=2$ e $\gamma=50$ mudam o peso de $x_2^2$ na função e a relação entre as curvaturas dos dois eixos. O ponto ótimo é $(0,0)$ e o custo mínimo é zero nos três casos.
+
+| $\gamma$ | Custo inicial | Primeiro passo $t_0$ | Custo após o primeiro passo | Redução no primeiro passo | Iterações até erro $\le10^{-8}$ | Iterações até a parada |
+|---:|---:|---:|---:|---:|---:|---:|
+| 2 | 51 | 0,96296 | 0,92593 | 98,18% | 6 | 9 |
+| 10 | 55 | 0,18182 | 36,81818 | 33,06% | 56 | 83 |
+| 50 | 75 | 0,02078 | 47,98161 | 36,02% | 51 | 75 |
+
+![Três trajetórias nas curvas de nível e comparação do erro por iteração](resultados/gradiente/quadratica-busca-exata-gamas-2-10-50.png)
+
+Os painéis de trajetória usam os mesmos limites nos eixos e os mesmos níveis de custo. O círculo vazado mostra o ponto aceito após o primeiro passo. No painel de baixo, o erro é $f(x^{(k)})-f^\star$, igual ao custo porque $f^\star=0$.
+
+No início, $x_1=10$ contribui com 50 unidades de custo em todos os casos. A direção inicial é $(-10,-\gamma)$, enquanto a direção do início até o ótimo é $(-10,-1)$. Para $\gamma=2$, a busca exata aproveita o alinhamento entre essas direções e leva $x_1$ de 10 a aproximadamente 0,37 em um passo. A contribuição de $x_1$ cai de 50 para cerca de 0,069. Nesse ponto, $x_2\approx-0{,}93$ responde por quase todo o custo restante, de aproximadamente 0,926. Para $\gamma=10$ e $\gamma=50$, o primeiro passo se concentra mais em mover $x_2$. A primeira coordenada ainda fica perto de 8,18 e 9,79, respectivamente.
+
+Com $\gamma=50$, a Hessiana é mais mal condicionada que com $\gamma=10$, mas o custo caiu cerca de 36% por passo neste percurso, ante 33% para $\gamma=10$. Com $\gamma=50$, o segundo passo já leva $x_1$ de aproximadamente 9,79 a 6,40 depois de o primeiro ter reduzido $x_2$ quase a zero. O condicionamento informa sobre o pior caso, enquanto a redução efetiva depende do ponto inicial e das direções visitadas.
+
+Na seção 9.3.2 do livro, Boyd e Vandenberghe usam $x^{(0)}=(\gamma,1)$ na derivação da taxa de convergência e escolhem $\gamma=10$ para ilustrar a trajetória na Figura 9.2. A página 470 afirma que a busca exata chega ao ótimo em um passo com $\gamma=1$. Nesse caso, as curvas de nível são circulares e o gradiente negativo aponta para a origem de qualquer ponto inicial diferente dela. A tabela deste experimento mantém $x^{(0)}=(10,1)$ para isolar o efeito de variar $\gamma$. Na execução com $\gamma=50$, mudar somente o ponto inicial para $(50,1)$, como na derivação do livro, elevou o total de 75 para 452 iterações. Com $\gamma=10$ e início em $(10,0)$, a busca exata chegou à origem em uma única iteração. [Boyd e Vandenberghe, páginas 469–470](https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf#page=483)
+
 ### Código
 
 - [Implementação do gradiente descendente](metodos/gradiente_descendente.py)
@@ -190,6 +210,34 @@ No plano original, as elipses mostram o conjunto $v^\top H_k v=1$ centrado em $x
 Para a quadrática, o modelo de Taylor coincide com a função, e $\nabla f(x)=Hx$ dá $d=-x$. Com $t=1$, o método chega à origem em uma iteração para ambos os valores de $\gamma$. Na exponencial com o ponto inicial do livro, o erro caiu de $5{,}615\times10^{-6}$ para $7{,}863\times10^{-12}$ no último passo, comportamento compatível com a convergência quadrática perto do ótimo.
 
 O teste de Armijo aceitou $t=1$ em todas as atualizações dos quatro casos. Para verificar a redução do passo, usamos também o teste unidimensional $f(x)=e^x-x$ com início em $x=-3$. O retrocesso rejeitou as cinco primeiras tentativas da primeira iteração e aceitou $t=0{,}7^5=0{,}16807$.
+
+### Efeito do passo inicial, dos parâmetros de Armijo e da tolerância
+
+Fixamos a quadrática com $\gamma=50$ e $x^{(0)}=(10,1)$, cujo custo inicial é 75 e cujo ótimo está em $(0,0)$. Usamos $(t_{\mathrm{inicial}},\alpha,\beta)=(1,0{,}1,0{,}7)$ e tolerância de $5\times10^{-9}$ como referência. Em cada comparação, apenas o parâmetro de interesse muda entre as duas configurações. Contamos como iteração cada atualização aceita e somamos as tentativas rejeitadas em todas as atualizações.
+
+| Passo inicial | $\alpha$ | $\beta$ | Tolerância | Primeiro passo aceito | Iterações | Rejeições | Custo final |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 0,1 | 0,7 | $5\times10^{-9}$ | 1 | 1 | 0 | 0 |
+| 0,5 | 0,1 | 0,7 | $5\times10^{-9}$ | 0,5 | 17 | 0 | $4{,}366\times10^{-9}$ |
+| 1,5 | 0,1 | 0,7 | $5\times10^{-9}$ | 1,5 | 17 | 0 | $4{,}366\times10^{-9}$ |
+| 80 | 0,1 | 0,7 | $5\times10^{-9}$ | 1,58186 | 22 | 242 | $3{,}366\times10^{-9}$ |
+| 2 | 0,1 | 0,7 | $5\times10^{-9}$ | 1,4 | 13 | 13 | $3{,}378\times10^{-9}$ |
+| 2 | 0,1 | 0,5 | $5\times10^{-9}$ | 1 | 1 | 1 | 0 |
+| 1,5 | 0,4 | 0,7 | $5\times10^{-9}$ | 1,05 | 4 | 4 | $2{,}930\times10^{-9}$ |
+| 0,5 | 0,1 | 0,7 | $10^{-6}$ | 0,5 | 14 | 0 | $2{,}794\times10^{-7}$ |
+| 0,5 | 0,1 | 0,7 | $10^{-12}$ | 0,5 | 24 | 0 | $2{,}665\times10^{-13}$ |
+
+![Primeiros iterados, erro de custo e tentativas com diferentes passos iniciais](resultados/newton/parametros/newton-passo-inicial.png)
+
+Nesta quadrática, a direção de Newton é $d=-x$, de modo que $x^{(k+1)}=(1-t)x^{(k)}$. Com $t=1$, o iterado chega à origem. Com $t=0{,}5$, o iterado fica a meia distância da origem, do mesmo lado. Com $t=1{,}5$, fica à mesma distância que no caso anterior, do lado oposto. Os dois passos dividem o custo por quatro e produzem a mesma curva de convergência. Os sinais de $x_1^{(k)}$ distinguem as trajetórias. Com passo inicial 80, o retrocesso reinicia em 80 a cada iteração e rejeita onze candidatos antes de aceitar $t\approx1{,}58186$. Esse passo cruza a origem, e o custo fica em cerca de 33,86% do valor anterior.
+
+![Efeitos de beta, alfa e da tolerância](resultados/newton/parametros/newton-retrocesso-e-parada.png)
+
+Para esta função, $f(x+td)=(1-t)^2f(x)$ e $\nabla f(x)^\top d=-2f(x)$. Em um iterado com custo positivo, o critério de Armijo equivale a $0<t\le 2(1-\alpha)$. Com $\alpha=0{,}1$, o limite de aceitação é 1,8. Partindo de $t=2$, ambos os testes rejeitam o primeiro candidato. A escolha de $\beta$ determina o próximo candidato, 1,4 com $\beta=0{,}7$ e 1 com $\beta=0{,}5$. Para isolar o efeito de $\alpha$, partimos de $t=1{,}5$ e mantemos $\beta=0{,}7$. Ao aumentar $\alpha$ para 0,4, o limite de aceitação cai para 1,2. Isso faz a busca rejeitar 1,5 e aceitar 1,05.
+
+Os três testes de tolerância, com passo inicial 0,5, percorrem a mesma sequência de iterados até que cada um atinja seu limiar de parada. Como $\lambda^2/2=f(x)$ nesta quadrática, o erro de custo no último ponto fica abaixo do limiar escolhido. Os marcadores do último painel localizam a parada na mesma curva.
+
+Reproduza os testes com `python -m experimentos.newton_parametros`. [Código do experimento](experimentos/newton_parametros.py)
 
 ### Comparação com o mesmo erro objetivo
 
