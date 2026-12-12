@@ -310,6 +310,30 @@ Na primeira atualização, os candidatos com $t=1$ e $t=0{,}7$ saíram do domín
 
 A concordância dos pontos, custos e multiplicadores sustenta a solução encontrada. A diferença assinada entre o custo factível e o limite dual calculado foi $-7{,}1\times10^{-15}$, da ordem do arredondamento em dupla precisão. O gráfico usa o módulo dessa diferença. O Newton factível resolve um sistema de ordem 190 por iteração, e o Newton dual trabalha com uma Hessiana de ordem 40. As contagens da tabela medem iterações.
 
+### Discussão sobre a solução da Parte 2
+
+**O ponto ótimo e seu custo.** As 40 equações admitem muitos vetores factíveis. Para a instância de semente 42, o ponto ótimo $x^\star$ é um único vetor de 150 coordenadas, e $f^\star\approx-49{,}973731$ é o custo desse vetor. A unicidade decorre da convexidade estrita. Se dois vetores factíveis distintos atingissem o mesmo mínimo, o ponto médio ainda satisfaria $Ax=b$ e teria todas as coordenadas positivas, com custo estritamente menor.
+
+**Como ler os resultados.** O resíduo $\|Ax-b\|_2$ mede o desvio das 40 igualdades, e a menor coordenada informa se o vetor inteiro ficou no domínio positivo. O resíduo de estacionariedade mede quanto falta para o gradiente do custo ser equilibrado pelos multiplicadores das restrições. A distância entre os vetores calculados pelas duas formulações confirma a concordância das coordenadas, além da igualdade dos custos nas casas exibidas. Nesta função, $\kappa_2(H)=\max_i x_i/\min_i x_i$, de modo que a queda de 111,040 para 6,416 indica curvaturas mais equilibradas no ponto final.
+
+**Como o dual recupera 150 coordenadas com 40 multiplicadores.** Cada linha de $A$ fornece uma igualdade e tem um multiplicador $\nu_j$. Para cada coordenada $x_i$, a coluna $i$ de $A$ determina os pesos da soma $(A^\top\nu)_i=\sum_{j=1}^{40}A_{ji}\nu_j$. A condição de estacionariedade do lagrangiano dá $x_i(\nu)=\exp(-1-(A^\top\nu)_i)$. Assim, um palpite para $\nu$ já produz 150 valores positivos. O Newton dual ajusta os 40 multiplicadores para reduzir os desvios de $Ax(\nu)$ em relação a $b$. No Newton factível, as igualdades já são cumpridas desde $\hat x$ e a busca em reta testa se o passo preserva a positividade.
+
+#### Primeiro passo do dual com duas variáveis
+
+Para minimizar $x_1\log x_1+x_2\log x_2$ com $x_1+x_2=1$ e $x_1,x_2>0$, há um multiplicador $\nu$. As duas coordenadas têm o mesmo coeficiente na igualdade, de modo que $x_1(\nu)=x_2(\nu)=e^{-1-\nu}$. O erro da igualdade e sua derivada são
+
+$$
+r(\nu)=2e^{-1-\nu}-1,\qquad r'(\nu)=-2e^{-1-\nu}.
+$$
+
+Em $\nu^{(0)}=0$, a soma é $2/e\approx0{,}7358$, o erro é $r(0)\approx-0{,}2642$ e a inclinação é $r'(0)\approx-0{,}7358$. O Newton aproxima o erro após o ajuste por $r(0)+r'(0)\Delta\nu$ e iguala essa expressão a zero. Com o passo unitário, obtemos
+
+$$
+\nu^{(1)}=0-\frac{r(0)}{r'(0)}=1-\frac{e}{2}\approx-0{,}3591.
+$$
+
+Esse valor dá $x_1=x_2\approx0{,}5268$, com soma de aproximadamente 1,0537. A aproximação pela inclinação inicial passa do alvo. Os ajustes seguintes recalculam a inclinação e levam ao multiplicador ótimo $\nu^\star=\log 2-1$, que recupera $x^\star=(0{,}5,0{,}5)$. No problema de 150 variáveis, o mesmo princípio é aplicado aos 40 desvios das igualdades em conjunto.
+
 ### Figuras e dados
 
 O painel com curvas de nível mostra uma seção afim que contém o ponto inicial, o primeiro iterado e o ponto final. As direções do plano são factíveis até erro de arredondamento, e as curvas aparecem na região com coordenadas positivas. Os demais painéis usam todos os iterados para mostrar a convergência, os resíduos e o tamanho dos passos.
@@ -319,6 +343,13 @@ O painel com curvas de nível mostra uma seção afim que contém o ponto inicia
 - [Vetor inicial e coordenadas das duas soluções](resultados/newton-com-igualdades/solucoes.txt)
 - [Implementação de Newton com início factível](metodos/newton_com_igualdades.py)
 - [Geração da instância, comparação dual e figuras](experimentos/newton_com_igualdades.py)
+
+## Síntese das discussões da Parte 1
+
+- **Erro de custo e tentativas.** A ordenada $f(x^{(k)})-f^\star$ mede a diferença entre custos. Armijo pode rejeitar um candidato que reduz o custo quando a redução fica abaixo da exigida para aquele passo. As figuras com tentativas permitem ver essas avaliações internas entre as atualizações aceitas.
+- **Curvatura da quadrática.** Alterar $\gamma$ muda o peso de $x_2^2$ na função. O passo único do gradiente com busca exata em $\gamma=1$ resulta da simetria desse caso. Já o Newton usa a Hessiana para calcular $d=-x$ nesta família de quadráticas e chega à origem com $t=1$ também em $\gamma=10$ e 50.
+- **Escolha da matriz $P$.** Uma matriz simétrica definida positiva pode ter elementos fora da diagonal. Na exponencial, $P_1$, $P_2$ e $P_4=\begin{bmatrix}5&3\\3&5\end{bmatrix}$ têm os mesmos autovalores, 2 e 8. As direções que cada matriz privilegia em relação à curvatura da função explicam por que as trajetórias e a contagem de iterações diferem.
+- **Passo e retrocesso na exponencial.** O coeficiente 3 que multiplica $x_2$ faz parte da função. O passo inicial $t=3$ é uma escolha da busca em reta. Para o Newton nessa configuração e com início em $(-1,1)$, $\beta=0{,}7$ e $\beta=0{,}5$ deram 14 atualizações cada. As rejeições caíram de 27 para 14 com $\beta=0{,}5$, mostrando que a mesma contagem de atualizações pode envolver quantidades diferentes de avaliações internas.
 
 ## Referências
 
